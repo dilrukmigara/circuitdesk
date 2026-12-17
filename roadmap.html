@@ -1,0 +1,45 @@
+<!doctype html><html lang="si"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Learning roadmap • CircuitDesk</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(950px,92%);color:#152442;font:16px/1.75 Arial,sans-serif;background:#f5f8fe}header,section,.line,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;padding:18px 0}strong{font-size:23px}a{color:#1b50bb;text-decoration:none;font-weight:bold}a:hover{text-decoration:underline}section{background:linear-gradient(115deg,#101d3b,#204989);color:white;padding:clamp(20px,4vw,38px);border-radius:22px}section div{flex:1;min-width:220px}img{width:30%}small{font:bold 14px monospace;letter-spacing:1px;color:#157265}section small{color:#81e5d7}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-1px;line-height:1.1;margin:10px 0}p{margin:9px 0}nav{margin:24px 0 14px;gap:7px}button{cursor:pointer;background:white;color:#274063;font:bold 14px Arial;border:1px solid #d7dfed;border-radius:24px;padding:12px 16px}button[aria-pressed=true]{color:white;background:#235bd4}aside,article{background:white;border-radius:17px;padding:22px;border:1px solid #dae3f1}progress{width:100%;accent-color:#16887e;height:16px}article{position:relative;margin:22px 0 22px 36px}main{border-left:2px solid #bed0f1;margin-left:17px}article:before{content:attr(data-step);position:absolute;left:-56px;top:22px;background:#255bd4;color:white;border-radius:50%;width:36px;text-align:center;font:bold 17px/36px Arial}article.done:before{background:#13816f}h2{margin:3px 0 10px;font-size:23px;line-height:1.35}.line{border-top:1px solid #e4eafa;padding:12px 0;flex-wrap:nowrap}input{width:21px;height:21px;accent-color:#13816f;flex-shrink:0;cursor:pointer}.line:has(:checked) a{color:#157265}.task{background:#edf7f7;padding:14px;border-radius:10px;margin-bottom:0}footer{margin:24px 0 60px;color:#53617a}@media(max-width:640px){img{display:none}article{margin-left:24px;padding:15px}article:before{left:-42px;width:32px;line-height:32px}button{padding:10px 12px}}
+</style>
+<header><strong>CircuitDesk</strong><a href="index.html">All guides</a></header>
+<section><div><small>BEGINNER TO ADVANCED</small><h1>Learning roadmap</h1><p>කැමති විෂයයක් තෝරන්න. මුල් අදියර තුන හැමෝටම පොදුයි. පාඩමේ නම තද කරලා එය විවෘත කරන්න. පුහුණුව අවසන් කළ පසු කොටුවට හරි ලකුණ දාන්න.</p></div><img src="arm.svg" alt=""></section>
+<nav id="paths"></nav><aside><b id="count"></b><progress id="meter" aria-label="Completed guides"></progress><div id="next"></div></aside><main id="steps"></main><footer id="note">ප්‍රගතිය මේ browser එකේ පමණක් සුරැකේ. එකම පාඩම මාර්ග කිහිපයක තිබුණත් එක වරක් ලකුණු කිරීම ප්‍රමාණවත්.</footer>
+<script src="data.js"></script><script>
+const stages=[
+['Electronics & Git',[3,23],'LED පරිපථයක් simulator එකක හදන්න. resistor අගය වෙනස් කළ විට ධාරාව වෙනස් වන හැටි වගුවක ලියා Git repository එකට එක් කරන්න.'],
+['C++ & firmware',[11,31,1,5],'C++ වලින් Sensor class එකක් ලියන්න. 0–100 අතර අගයන් පමණක් භාරගන්න. −1, 0, 100, 101 යොදා සීමා දෙකම පරීක්ෂා කරන්න.'],
+['Motion control',[12,32,33,6],'අනුකරණයකදී මෝටරයක වේගය වැඩි කර නැවත නවත්වන්න. ඉලක්ක වේගය සහ ලැබුණු වේගය එකම වගුවක සටහන් කරන්න.'],
+['ROS 2 & Python',[0,4],'Gazebo robot එකකට Python node එකකින් velocity commands යවන්න. මීටරයක් ගිය පසු නවතා odometry අනුව ගිය දුර පරීක්ෂා කරන්න.'],
+['Autonomous navigation',[8,18,16],'සිතියමක ස්ථාන දෙකක් තෝරා බාධක මඟහැර ඉලක්කයට යන්න. කැමරාවෙන් ලකුණක් හඳුනාගෙන නවත්වන්න. වාර පහක අවසාන දුර දෝෂය මනින්න. Isaac Lab සඳහා සුදුසු GPU එකක් නැත්නම් Gazebo භාවිත කරන්න.'],
+['Devices & networks',[32,33,9,24,14],'ESP32 එකෙන් sensor අගයක් HTTP හරහා යවා එම අගය MQTT topic එකකටත් යවන්න. සම්බන්ධතාව කඩා නැවත ලබා දී අහිමි වූ readings ගණන් කරන්න.'],
+['PCB & applications',[7,17,22],'Room monitor එකේ PCB සැලැස්ම සකස් කරන්න. C++ backend එකෙන් ලැබෙන අගය Kotlin app එකක පෙන්වන්න. වැරදි දත්ත යැවූ විට app එක ක්‍රියා කරනවාද බලන්න.'],
+['Digital hardware',[13],'4-bit counter එකක් simulate කරන්න. 15ට පසු 0 ලැබෙන බව waveform එකෙන් පෙන්වන්න. එම අගයන් IoT පද්ධතියට යවා අනුපිළිවෙළ පරීක්ෂා කරන්න.'],
+['Fusion 360 & mechanisms',[2,12,19],'XY table එකක් ඇඳ axis දෙකට ගමන් සීමා දෙන්න. කොන් හතරටම ගෙන ගොස් කොටස් ගැටෙනවාද බලන්න.'],
+['Motorized inspection',[20,21,18],'Z axis එක සහ motor mounts එකතු කරන්න. PCB එකේ ලකුණු තුනකට යාමට අවශ්‍ය XYZ coordinates ලියා simulation එකෙන් තහවුරු කරන්න.'],
+['Robot arm design',[10,15],'SCARA අතකින් වස්තුවක් ගෙන වෙනත් තැනක තබන motion study එකක් හදන්න. ඇඟිලි සහිත gripper එකක් සඳහා අවශ්‍ය විවෘත පළල මැන බලන්න.']]
+stages.push(['Start here · මූලික පාඩම්',[25,30,26,27,28,29],'Terminal එකෙන් project folder එකක් හදා sensor අගයන් 5ක් තෝරන්න. 0 සිට 100 දක්වා ඇති අගයන් Python සහ C++ දෙකෙන්ම ගණන් කර පිළිතුරු සසඳන්න.'])
+const routes={'Basics':[11],'Robotics':[11,0,1,2,3,4],'Embedded & IoT':[11,0,1,5,6,7],'Mechanical Design':[11,0,1,8,9,10],'All 34 guides':[11,...Array.from({length:11},(_,i)=>i)]}
+let track='Basics',done=new Set(),ids=[]
+try{track=localStorage.cdPath?.replace(/^All [0-9]+ guides$/,'All 34 guides')||track;done=new Set(JSON.parse(localStorage.cdDone||'[]'))}catch{note.textContent='මේ browser එකේ ප්‍රගතිය සුරැකිය නොහැක.'}
+function save(){try{localStorage.cdPath=track;localStorage.cdDone=JSON.stringify([...done])}catch{note.textContent='ප්‍රගතිය මේ සැසියට පමණක් සීමා වේ.'}}
+function link(i){return '<a href="'+guides[i][0]+'/index.html">'+guides[i][2]+'</a>'}
+function update(){
+let left=ids.filter(i=>!done.has(guides[i][0]))
+meter.max=ids.length;meter.value=ids.length-left.length
+count.textContent=track+' · '+meter.value+' / '+ids.length+' completed'
+next.innerHTML=left.length?'ඊළඟ පාඩම &nbsp; '+link(left[0]):'පාඩම් සියල්ල අවසන්! අවසාන ව්‍යාපෘතියේ demo එක සහ පරීක්ෂණ ප්‍රතිඵල Git repository එකට එක් කරන්න.'
+document.querySelectorAll('article').forEach(a=>a.classList.toggle('done',!a.querySelector(':not(:checked)[type=checkbox]')))
+}
+function draw(){
+paths.innerHTML=Object.keys(routes).map(t=>'<button aria-pressed="'+(t===track)+'">'+t+'</button>').join('')
+let seen=new Set()
+steps.innerHTML=routes[track].map((k,j)=>{
+let [title,list,task]=stages[k]
+return '<article data-step="'+(j+1)+'"><small>'+['BEGINNER','FOUNDATIONS','INTERMEDIATE','PROJECT','ADVANCED'][k===11?0:k<2?k:2+(k-2)%3]+'</small><h2>'+title+'</h2>'+list.filter(i=>!seen.has(i)).map(i=>{seen.add(i);return '<div class="line"><input type="checkbox" value="'+guides[i][0]+'" aria-label="Complete '+guides[i][2]+'" '+(done.has(guides[i][0])?'checked':'')+'>'+link(i)+'</div>'}).join('')+'<p class="task"><b>පුහුණුව</b> · '+task+'</p></article>'}).join('')
+ids=[...seen];update()}
+paths.onclick=e=>{if(e.target.tagName==='BUTTON'){track=e.target.textContent;save();draw();paths.querySelector('[aria-pressed=true]').focus()}}
+steps.onchange=e=>{let x=e.target;x.checked?done.add(x.value):done.delete(x.value);save();update()}
+draw()
+window.onpageshow=()=>{try{done=new Set(JSON.parse(localStorage.cdDone||"[]"));draw()}catch{}}
+</script></html>

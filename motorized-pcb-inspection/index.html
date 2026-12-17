@@ -1,0 +1,117 @@
+<!doctype html><html lang="si"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XYZ Motorized PCB Inspection Lab</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f3ec;color:#18332f;font:16px/1.85 system-ui,sans-serif}main{max-width:900px;margin:auto;padding:25px}header,section{background:white;padding:clamp(18px,4vw,40px);border-radius:16px;margin-bottom:16px}header{background:#103d36;color:white}small{letter-spacing:.12em;color:#b6dfc7}h1,h2,h3{line-height:1.4}h1{font-size:clamp(30px,6vw,56px);margin:.4em 0}a{color:#176e53}nav a{display:inline-block;margin:4px 12px 8px 0}td,th{padding:8px;text-align:left;border-bottom:1px solid #ccd7cd}table{border-collapse:collapse;width:100%}li{margin:.6em 0}aside{background:#e6f3e9;padding:12px;border-left:4px solid #35765a}svg{width:100%;max-height:340px;background:#f2f6f3}input[type=range]{width:min(210px,65%)}label{display:block;margin:.5em 0}code{color:#854118}footer{padding:18px} @media print{section,header{border-radius:0}nav,input[type=range]{display:none}}</style><main><header><small>FUSION × ESP32 · MOTORIZED INSPECTION STATION</small><h1>PCB inspection stage · XYZ</h1><p>PCB එක X/Y table එකෙන් ගෙනියන්න. ස්ථාවර bridge එකක Z motor එකෙන් camera focus උස සකසන්න.</p></header><nav><a href="#motor">Motor assembly</a><a href="#wire">Wiring</a><a href="#run">Commissioning</a><a href="#model">CAD practice</a></nav><section id="motor"><h2>01 · මොන කොටස කා එක්කද යන්නේ?</h2><table><tr><th>Axis / travel</th><th>Motor body සවිවෙන්නේ</th><th>Nut එක ගෙනියන්නේ</th></tr><tr><td>X · 60 mm</td><td>Base එකේ +X end bracket</td><td>Carriage, Y motor සහ tray එකම එකට</td></tr><tr><td>Y · 40 mm</td><td>X carriage එකේ +Y bracket</td><td>PCB tray</td></tr><tr><td>Z · 30 mm</td><td>Bridge එකේ උඩ plate එක</td><td>Camera plate එක පමණයි</td></tr></table><p>පහළ CAD practice කොටසෙන් X/Y base geometry එක ගන්න. Knobs දෙක වෙනුවට පහත motor assemblies යොදන්න. පරණ 16 mm carriage thickness එක ඇතුළට nut එක සම්පූර්ණයෙන්ම යනවා කියලා උපකල්පනය කරන්න එපා.</p>
+<h3>Bench prototype සඳහා parts</h3><p>1.8° bipolar steppers 3ක් (compact NEMA 17, 5 mm shaft ලෙස තෝරාගත් concept එක), single-start T8×2 lead screws සහ ගැළපෙන nuts 3 බැගින්, 5-to-8 mm couplers 3ක්, axis එකකට axial load දරාගන්න fixed-end bearing block එකක් සහ අවශ්‍ය floating support එකක්. XY guide rods 4ක්, Z සඳහා miniature linear rail + carriage එකක්. Motor plates, nut blocks, camera bracket, endstops 3ක්, fasteners සහ cable loops. Screw length තීරණය කරන්නේ bearing, coupler සහ nut stack එක CAD තුළ මැනලා.</p>
+<ol><li><b>X motor module.</b> Base end wall එකේ screw center project කරන්න. ඒ center එකට bearing housing එක align කරන්න. පිටතින් standoffs මත motor plate එකක් දමා motor shaft සහ screw එක coaxial කරන්න. Coupler එකට shaft දෙක grip කරන්න ඉඩ තබන්න. Nut flange එක carriage එකට bolt කරන්න. Rods සඳහා තෝරාගත් bushes වල පිටත diameter අනුව bores වෙනස් කරන්න.</li>
+<li><b>Y motor module.</b> ඒම stack එක X carriage එක මත 90° හරවා යොදන්න. Nut block එක tray එකට bolt කරන්න. X travel extremes දෙකේම Y motor body සහ cable එක සඳහා envelope එක sketch කරන්න.</li>
+<li><b>Bridge.</b> මූලික layout එකකට 320 × 240 × 8 mm subplate එකක XY base එක මැද සවි කරන්න. Posts දෙක x = ±140 mm හි තබා 200 mm උසින් crossbeam එක සම්බන්ධ කරන්න. Front view එකේ camera optical axis එක XY table center එක හරහා යන විදිහට bracket offset එක dimension කරන්න. X motor එක සහ post එක එකම තැනට එනවා නම් posts දෙක Y දිශාවට පසුපසට ගෙන beam සිට rail bracket එක ඉදිරියට දිගු කරන්න.</li>
+<li><b>Z slide.</b> Crossbeam එකේ ඉදිරිපසට vertical backing plate එකක් සහ 100 mm rail එකක් සවි කරන්න. Rail එකට සමාන්තරව T8 screw එක තබා උඩින් motor, coupler සහ fixed bearing එක දාන්න. Rail block එකත් nut එකත් එකම moving plate එකට සවි කරන්න. එහි camera holes සැබෑ module එකෙන් මනින්න. Camera එක පහළට මුහුණලා lens සහ PCB අතර අවශ්‍ය focus distance එක ලැබෙන තැන bracket එක සකසන්න.</li>
+<li><b>Fusion joints.</b> Ground කරන්නෙ subplate එක. Posts, bridge, rail සහ Z motor body ඒකට rigid කරන්න. Z plate ↔ bridge Slider එකක් සහ Z screw ↔ bridge Revolute එකක් දී 360° ↔ 2 mm Motion Link කරන්න. X/Y links සඳහා පහළ exercise එක අනුගමනය කරන්න. Motors වල පිටත housing කැරකෙනවා නම් rotating group එකෙන් housing එක ඉවත් කරන්න.</li></ol>
+<aside>CAD center-based limits X ±30, Y ±20. Firmware home-based X 0–60, Y 0–40. X30 Y20 යනු table මැද. Z0 යනු ඉහළ home clearance එක. Z30 යනු එතැනින් 30 mm පහළට. Z0 සිට පහළම ස්ථානයේදී උසම PCB component එකට lens එක ගැටෙන්නේද මනින්න. අවශ්‍ය නම් firmware travel එක අඩු කරන්න.</aside></section>
+<section id="wire"><h2>02 · ESP32 DevKit wiring</h2><p>මෙය classic ESP32 DevKit සඳහා. ESP32 එක USB හරහා power කරන්න. A4988 carriers තුනට වෙනම regulated 12 V motor supply එකක් දෙන්න. Motor current settings සහ motors තුනම ක්‍රියා කරන load එකට අනුව supply rating තෝරන්න.</p><table><tr><th>Axis</th><th>STEP</th><th>DIR</th><th>Home NC switch GPIO</th></tr><tr><td>X</td><td>25</td><td>26</td><td>32</td></tr><tr><td>Y</td><td>27</td><td>14</td><td>33</td></tr><tr><td>Z</td><td>18</td><td>19</td><td>23</td></tr></table><ul><li>Driver එකකට VDD → 3V3, VMOT → 12 V, supply සහ ESP32 grounds පොදු කරන්න. VMOT/GND අසල 100 µF 25 V electrolytic capacitor එක බැගින් polarity බලලා දාන්න.</li><li>RESET හා SLEEP → 3V3, ENABLE → GND. Half-step සඳහා MS1 → 3V3, MS2 සහ MS3 → GND. Motor coil යුගල multimeter එකෙන් හඳුනාගෙන එක යුගලයක් 1A/1B, අනිත් එක 2A/2B වෙත සවි කරන්න. Power off කර motor plugs මාරු කරන්න.</li><li>Home switch එකකට COM → GND, NC → GPIO. සාමාන්‍ය විට LOW, switch එක ඔබද්දී HIGH. Powered motion කලින් STATUS මඟින් තුනම බලන්න. X/Y negative ends සහ Z top එකට switches දාන්න. Switch release point එකෙන් තවත් 0.5 mm ඇතුළට ගිය තැන software zero වෙයි. එතැන සිට සම්පූර්ණ travel එක මැන තහවුරු කරන්න.</li><li>Motor phase rating සහ carrier cooling අනුව current limit සකසන්න. Pololu A4988 සඳහා VREF = 8 × Rsense × Ilimit. තම carrier එකේ Rsense තහවුරු කරන්න. Motor power line එකට පහසුවෙන් ළඟා විය හැකි cut-off switch එකක් දාන්න. Power නැති විට camera head එක පහළ වැටීම වළක්වන්න counterbalance හෝ mechanical restraint එකක් සවි කරන්න.</li></ul><a href="https://www.pololu.com/product/1182">Pololu A4988 wiring සහ current-limit reference</a></section>
+<section id="run"><h2>03 · Firmware සහ පළමු motion test එක</h2><p>Arduino IDE එකේ ESP32 board support සහ ESP32 Dev Module තෝරා පහත sketch එක PCB_XYZ නමින් save කර upload කරන්න. වෙනම motor library එකක් අවශ්‍ය නැහැ. Serial Monitor 115200 baud, Newline තෝරන්න.</p>
+<ol><li>Couplers ලිහිල් කර camera එක ඉවත් කර Z plate එක support කරන්න. STATUS දී switch එකින් එක ඔබලා කියවීම බලන්න. HOME Z දුන්නාම shaft එක top switch දෙසට drive කරන දිශාව පරීක්ෂා කරන්න. Switch එක අතින් ඔබන්න, backoff අතරතුර අතහරින්න, දෙවැනි approach එකේ නැවත ඔබා අතහරින්න. දිශාව වැරදි නම් ඒ axis හි invert = true කරන්න. X/Y වලටත් එය කරන්න.</li><li>Power off කර couplers සවි කරන්න. Home switch එකෙන් millimetres කිහිපයක් ඈතින් පටන් ගන්න. HOME Z, HOME X, HOME Y වෙන වෙනම යවන්න. එක් එක් command අවසන් වනතුරු ඉන්න. Switch එක මුලින්ම open නම් wiring බලලා power off කර mechanism එක switch එකෙන් ඉවත් කරන්න.</li><li>X 10 යවා 10 mm මනින්න. Y 10 සහ Z 2 වෙන වෙනම මනින්න. Half step + 2 mm lead සඳහා 200 × 2 ÷ 2 = 200 pulses/mm. 10 mm ඉල්ලද්දී 40 mm ලැබුණොත් screw lead එක 8 mm ද බලන්න. එසේ නම් stepsPerMM = 50 සහ Fusion link = 360° ↔ 8 mm කරන්න.</li><li>PCB එක තබා Z 0, X 30, Y 20 යවන්න. Camera එක සවි කර Z එක 1 mm බැගින් පහළට ගෙන focus කරන්න. එකම pad එකට දෙපසින් ළඟා වී image shift එක සටහන් කරන්න. Shift එකක් තිබේ නම් coupler slip, nut backlash සහ rail play පරීක්ෂා කරන්න.</li></ol>
+<p>Firmware එක axis එක බැගින් අඩු වේගයෙන් ගෙනියන open-loop prototype එකක්. STATUS පෙන්වන්නේ commanded position එක. Stall එකක් හෝ power loss එකක් වුණොත් නැවත home කරන්න. Serial commands motion අතරතුර stop එකක් ලෙස ක්‍රියා නොකරන නිසා bench test එකේ motor-power cut-off එක අත ළඟ තබන්න.</p><details><summary>Arduino sketch එක පෙන්වන්න</summary><pre style="overflow:auto;background:#edf4f0;padding:12px"><code>// Classic ESP32 DevKit + 3 A4988 carriers. Serial Monitor: 115200, Newline.
+struct Axis {
+  char name;
+  int step, dir, limit, travel;
+  bool invert, referenced;
+  long position;
+};
+Axis axes[] = {{&#x27;X&#x27;,25,26,32,60,false,false,0},
+               {&#x27;Y&#x27;,27,14,33,40,false,false,0},
+               {&#x27;Z&#x27;,18,19,23,30,false,false,0}};
+const int stepsPerMM = 200; // 200 full steps * half stepping / 2 mm lead
+bool openSwitch(Axis &amp;a) { return digitalRead(a.limit) == HIGH; }
+void pulse(Axis &amp;a, int direction) {
+  digitalWrite(a.dir, (direction &gt; 0) != a.invert);
+  delayMicroseconds(5);
+  digitalWrite(a.step,HIGH);
+  delayMicroseconds(5);
+  digitalWrite(a.step,LOW);
+  delayMicroseconds(1600);
+  a.position += direction;
+}
+bool seek(Axis &amp;a, int direction, bool wanted, long budget) {
+  for (long n=0; n&lt;=budget; n++) {
+    if (openSwitch(a)==wanted) {
+      delay(8);
+      if (openSwitch(a)==wanted) return true;
+    }
+    if (n&lt;budget) pulse(a,direction);
+    if (n%100==0) delay(1);
+  }
+  return false;
+}
+bool home(Axis &amp;a) {
+  a.referenced=false;
+  // Start with a closed NC circuit. Check wiring or manually clear switch first.
+  if (openSwitch(a)) return false;
+  if (!seek(a,-1,true,(a.travel+3L)*stepsPerMM)) return false;
+  if (!seek(a,1,false,2L*stepsPerMM)) return false;
+  for (int i=0;i&lt;stepsPerMM/2;i++) pulse(a,1);
+  if (!seek(a,-1,true,3L*stepsPerMM)) return false;
+  if (!seek(a,1,false,2L*stepsPerMM)) return false;
+  for (int i=0;i&lt;stepsPerMM/2;i++) pulse(a,1);
+  if (openSwitch(a)) return false;
+  a.position=0;
+  a.referenced=true;
+  return true;
+}
+void setup() {
+  Serial.begin(115200);
+  for (Axis &amp;a:axes) {
+    pinMode(a.step,OUTPUT); digitalWrite(a.step,LOW);
+    pinMode(a.dir,OUTPUT); pinMode(a.limit,INPUT_PULLUP);
+  }
+  Serial.println(&quot;HOME Z | HOME X | HOME Y | X 30 | Y 20 | Z 5 | STATUS&quot;);
+}
+void loop() {
+  if (!Serial.available()) return;
+  String cmd=Serial.readStringUntil(&#x27;\n&#x27;); cmd.trim(); cmd.toUpperCase();
+  if (cmd==&quot;STATUS&quot;) {
+    for (Axis &amp;a:axes) Serial.printf(&quot;%c ref=%d switch=%s position=%.3f mm\n&quot;,a.name,a.referenced,openSwitch(a)?&quot;OPEN&quot;:&quot;closed&quot;,a.position/(float)stepsPerMM);
+    return;
+  }
+  for (Axis &amp;a:axes) {
+    if (cmd==String(&quot;HOME &quot;)+a.name) {
+      Serial.println(home(a)?&quot;Home OK&quot;:&quot;Home failed. Inspect switch and direction.&quot;);
+      return;
+    }
+    if (cmd.length()&lt;3 || cmd[0]!=a.name || cmd[1]!=&#x27; &#x27;) continue;
+    char *end;
+    const char *start=cmd.c_str()+2;
+    double mm=strtod(start,&amp;end);
+    if (!a.referenced || end==start || *end || !isfinite(mm) || mm&lt;0 || mm&gt;a.travel) {
+      Serial.println(&quot;Rejected: check home, number and travel.&quot;); return;
+    }
+    long target=lround(mm*stepsPerMM);
+    while (a.position!=target) {
+      if (openSwitch(a)) {a.referenced=false; Serial.println(&quot;Switch open. Re-home.&quot;); return;}
+      pulse(a,target&gt;a.position?1:-1);
+      if (a.position%100==0) delay(1);
+    }
+    Serial.println(&quot;Move OK&quot;); return;
+  }
+  Serial.println(&quot;Unknown command&quot;);
+}
+</code></pre></details><button id="download">PCB_XYZ.ino බාගන්න</button></section><section id="model"><h2>04 · X/Y geometry practice</h2><p>පහළ මූලික exercise එකේ knobs අතින් හරවන model එක මුලින් test කර ඉහත motor modules වලින් ඒවා ප්‍රතිස්ථාපනය කරන්න.</p></section><section id="motion"><h2>මුලින්ම table එක පදවන්න</h2><p>උඩින් බලන සරල රූපයක්. කළු කුරුසයෙන් පෙන්වන්නේ ස්ථාවර magnifier එක බලන තැන. X වෙනස් කළාම ඉහළ කොටස් දෙකම යන හැටිත්, Y වෙනස් කළාම තැටිය පමණක් යන හැටිත් බලන්න.</p>
+<svg viewBox="-110 -90 220 180" role="img" aria-label="Top view of nested X and Y slides"><rect x="-100" y="-75" width="200" height="150" rx="4" fill="#294641"/><g stroke="#d1dfda" stroke-width="4"><path d="M-90 -35h180 M-90 35h180"/></g><g id="xs"><rect x="-55" y="-65" width="110" height="130" fill="#85ad99"/><path d="M-32 -60v120 M32 -60v120" stroke="#e4ebdc" stroke-width="4"/><g id="ys"><rect x="-45" y="-32" width="90" height="64" fill="#e1b06e"/><rect x="-30" y="-20" width="60" height="40" fill="#267569"/><path d="M-24 -12h48 M-24 0h48 M-24 12h48" stroke="#f7dc94" stroke-width="3" stroke-dasharray="3 3"/></g></g><path d="M-7 0H7 M0 -7V7" stroke="#101918" stroke-width="1.4"/></svg>
+<label>X <input id="x" type="range" min="-30" max="30" value="0"> <output id="xo">0 mm</output></label><label>Y <input id="y" type="range" min="-20" max="20" value="0"> <output id="yo">0 mm</output></label></section>
+<section id="dims"><h2>Design එකේ මිනුම්</h2><p>සියලු මිනුම් mm වලින්. X = වම–දකුණ, Y = ඉදිරිය–පසුපස, Z = උස. Base මැද origin එක. පහත Z අගයන් base එකේ යට මතුපිට සිට මනින්න. මේවා CAD practice සඳහා nominal dimensions.</p><table><tr><th>Component</th><th>හැඩය සහ පිහිටීම</th></tr><tr><td>Base</td><td>200 × 150 × 8. X end walls දෙක x = ±94 මැද, එකක් 8 × 100 × 20. Wall පතුල z = 8.</td></tr><tr><td>X carriage</td><td>110 × 130 × 16, පතුල z = 12. Y end walls දෙක y = ±61 මැද, එකක් 90 × 8 × 20. Wall පතුල z = 28.</td></tr><tr><td>Y tray</td><td>90 × 64 × 16, පතුල z = 32. උඩ 60 × 40 PCB එකකට 1 mm ගැඹුරු pocket එකක්.</td></tr><tr><td>Guide rods</td><td>X යුගලය Ø6 × 196, y = ±35, z = 20. Y යුගලය Ø6 × 130, x = ±32, z = 40.</td></tr><tr><td>Screws + knobs</td><td>Axis දෙකටම nominal Ø8, එක් වටයට 2 mm lead. X screw x = −98 සිට +110, y = 0, z = 20. Y screw y = −65 සිට +78, x = 0, z = 40. Positive end එකට Ø24 × 8 knob එකක්.</td></tr></table>
+<p><b>Travel එක ගණන් බලමු.</b> X walls අතර ඉඩ 180. Carriage පළල 110. මැදින් එක පැත්තකට (180 − 110)/2 = 35 mm ලැබෙනවා. Limit එක 30 දුන්නාම 5 mm ඉතිරියි. Y සඳහා (114 − 64)/2 = 25 නිසා 20 mm limit එකටත් 5 mm ඉතිරියි.</p></section>
+<section id="build"><h2>Fusion එකේ හදන පිළිවෙළ</h2>
+<h3>01 · මුලින් parameter තුනක්</h3><p>අලුත් design එක mm වලින් save කරන්න. Change Parameters තුළ <code>rodDia = 6 mm</code>, <code>slideGap = 0.4 mm</code>, <code>lead = 2 mm</code> හදන්න. slideGap කියන්නේ bore diameter එකට එකතු කරන මුළු ඉඩ. Ø6 rod එකකට පැත්තකට 0.2 mm ලැබෙනවා.</p>
+<h3>02 · Base සහ X guide</h3><ol><li>Base නමින් component එකක් activate කරන්න. XY plane එකේ origin එක මැදින් Center Rectangle එකක් ඇඳ 200 × 150 dimension දී 8 extrude කරන්න.</li><li>උඩ face එකේ wall rectangles දෙක මිනුම් වගුව අනුව ඇඳ 20 extrude කරන්න. Operation = Join. End face එකක circles තුන sketch කරන්න. Rod මධ්‍ය දෙක y = ±35, මැද screw එක y = 0. සියල්ල wall පතුලට වඩා 12 mm උඩින්.</li><li>Rod holes Ø6, screw clearance Ø8.6 දී දෙපස walls හරහා Extrude Cut කරන්න. X rods දෙක වෙනම components ලෙස left wall පිටත face එකෙන් +X දිශාවට extrude කරන්න. Root එක activate කර Base එක ස්ථාවර කරන්න. Rods දෙක Base සමඟ rigid group කරන්න.</li></ol>
+<h3>03 · X carriage එක තනිව පරීක්ෂා කරන්න</h3><ol><li>Root යටතේ X_Carriage component එක හදන්න. XY සිට 12 mm offset plane එකක 110 × 130 centered sketch එකක් දමා 16 extrude කරන්න. Carriage end face එකේ rod මධ්‍ය project කර Ø(rodDia + slideGap) circles දෙක සහ screw මධ්‍යයට Ø8.6 circle එක cut කරන්න. Cut එක carriage තුළට පමණක් සීමා කරන්න.</li><li>වගුවේ Y walls දෙක carriage එකට Join කරන්න. Y දිශාවට rod සහ screw සඳහා wall bores තුනක් හදන්න. ඒවායේ centers z = 40. Y rods දෙක අලුත් components ලෙස දමා carriage එකට rigid group කරන්න.</li><li>මැද පිහිටීමේදී Base සහ X_Carriage අතර As-Built Joint → Slider දෙන්න. Axis arrow එක දිග X rod එකට සමාන්තර කරන්න. Joint එක Drive කර +10 mm දෙන්න. Carriage සහ Y rods එකට 10 mm යා යුතුයි. ආපසු 0 දී limits −30 සහ +30 දාන්න.</li></ol>
+<h3>04 · Y tray එක සවි කරන්න</h3><p>Root යටතේ Y_Tray හදා z = 32 offset plane එකක 90 × 64 rectangle එක 16 extrude කරන්න. Y දිශාවට x = ±32 වල Ø6.4 bores දෙක සහ මැද Ø8.6 bore එක cut කරන්න. උඩ face එකේ centered 60.6 × 40.6 pocket එක 1 mm cut කරන්න. X_Carriage සහ Y_Tray අතර දෙවැනි As-Built Slider එක Y rod දිශාවට දාන්න. Limits −20 සහ +20. X = +15 දී Y = +10 drive කරන්න. Base සිට tray මැද දැන් (15, 10) විය යුතුයි.</p>
+<h3>05 · Knob එකේ වටය slide එකේ දුරට හරවන්න</h3><ol><li>X_Screw සහ Y_Screw components හදා වගුවේ cylinder මිනුම් යොදන්න. Knob එක එක් එක් screw එකේ අග face එකෙන් Join කරන්න. මේ පළමු assembly එකේ thread සහ nut ක්‍රියාව Motion Link එකෙන් නිරූපණය කරන්න.</li><li>X_Screw ↔ Base අතර Revolute joint එක X screw centerline එකට දාන්න. Y_Screw ↔ X_Carriage අතර Revolute එක Y screw centerline එකට දාන්න. Knob එක Drive කරද්දී තමන්ගේ තැන කැරකෙනවාද බලන්න.</li><li>Motion Link තුළ X Revolute සහ X Slider තෝරන්න. Rotation 360° ට translation 2 mm දාන්න. Y යුගලයටත් එසේ කරන්න. දෙකම center කර එක knob එක 180° drive කරන්න. අදාළ tray displacement එක 1 mm විය යුතුයි. දිශාව විරුද්ධ නම් link දිශාව Reverse කරන්න.</li></ol>
+<aside><b>Axis තෝරන විට</b> Joint dialog එකේ X/Y/Z කියන්නේ ඒ joint origin එකේ දේශීය දිශා. වෙනස් joints දෙකක “Z” පෙනුණත් arrows දෙක සැබෑ model එකේ එකිනෙකට ලම්බ වෙන්න පුළුවන්. Top view එකෙන් rod එක දිගේ arrow එක බලලා තහවුරු කරන්න.</aside></section>
+<section id="fix"><h2>චලනය වැරදුණොත්</h2><table><tr><th>පෙනෙන දේ</th><th>මුලින්ම කරන test එක</th></tr><tr><td>X යද්දී tray එක පිටුපස නවතිනවා</td><td>Y slider හි components දෙක inspect කරන්න. නිවැරදි යුගලය Carriage + Tray. Tray එක Base එකට බැඳී තිබේ නම් joint එක වෙනස් කරන්න.</td></tr><tr><td>Limit දැම්මාම කොටස එක අගකට පනිනවා</td><td>Link එක තාවකාලිකව suppress කර slider එක 0 වෙත drive කරන්න. එතැන ඇත්තටම මැදද මනින්න. අවශ්‍ය නම් මැද pose එකේ joint එක නැවත පිහිටුවා signed limits දාන්න.</td></tr><tr><td>Slider එක හිරයි</td><td>Moving component එක ground කරලාද, නැත්නම් rigid group එක Base සහ Carriage දෙකම අල්ලාගෙනද බලන්න. එක axis එකකට slider එකක් ප්‍රමාණවත්.</td></tr><tr><td>Knob කැරකෙද්දී අනිත් axis එක යනවා</td><td>Motion Link edit කර joint නම් යුගලය පරීක්ෂා කරන්න. X_Rotation → X_Travel, Y_Rotation → Y_Travel.</td></tr></table></section>
+<section><h2>Design එක pass ද?</h2><p>Test එක කරලා ප්‍රතිඵලය හරි නම් tick කරන්න. මේ browser එකේ progress තබාගන්න පුළුවන්.</p><div id="tests"></div><strong id="count"></strong><p><b>අවසාන challenge එක</b> PCB එකේ pads අතර pitch එක 2.54 mm නම් ඊළඟ pad එකට යන්න වට කීයක් ඕනෑද? මුලින් ගණන් හදාගෙන Fusion එකේ Drive Joint යොදා මනින්න.</p><details><summary>පිළිතුර බලන්න</summary>2.54 ÷ 2 = 1.27 වට. ඒ කියන්නේ 457.2°. මැද සිට +X දිශාවට ගියොත් tray center එක x = 2.54 mm.</details><p>Physical prototype එකකට යන විට සැබෑ lead screw nut, thrust retention, bearings සහ PCB clamp සඳහා මිලදී ගන්නා parts මැන housing වෙනස් කරන්න. මෙහි Ø8.6 clearance bore එකට පමණක් screw එක දාලා tray එක drive කරන්න බැහැ.</p><a href="https://help.autodesk.com/cloudhelp/ENU/Fusion-Assemble/files/GUID-49CC77CE-C3C0-43EB-8883-79E30E024C7F.htm">Autodesk · As-Built Joint reference</a></section></main>
+<script>
+const el=id=>document.getElementById(id);
+function draw(){const x=+el('x').value,y=+el('y').value;el('xs').setAttribute('transform','translate('+x+' 0)');el('ys').setAttribute('transform','translate(0 '+(-y)+')');el('xo').value=x+' mm';el('yo').value=y+' mm'}
+el('x').oninput=el('y').oninput=draw;
+const tasks=['X slider එක තනිව ±30 mm ගෙනිච්චා.','Y slider එක තනිව ±20 mm ගෙනිච්චා.','X knob එක වටයක් කැරකෙද්දී X displacement එක 2 mm මැන්නා.','Corners හතරේම Inspect → Interference දාලා moving solids එකිනෙක ඇතුළට යන්නේ නැති බව බැලුවා.','Center වෙත ආපසු ගෙන tray මැද සහ origin අතර X/Y offsets දෙකම 0 බව බැලුවා.'];
+function count(){el('count').textContent=document.querySelectorAll('input:checked').length+' / '+tasks.length}
+tasks.forEach((task,i)=>{const l=document.createElement('label'),b=document.createElement('input');b.type='checkbox';const k='fusion-pcb-xy-2-'+i;try{b.checked=localStorage.getItem(k)==='1'}catch{}b.onchange=()=>{try{localStorage.setItem(k,b.checked?'1':'0')}catch{}count()};l.append(b,' '+task);el('tests').append(l)});count();
+document.getElementById('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.querySelector('pre code').textContent],{type:'text/plain'}));a.download='PCB_XYZ.ino';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};</script><div style="position:fixed;bottom:10px;left:9px;z-index:2147483647;background:#152442;border-radius:25px;padding:9px;box-shadow:0 2px 9px #0003"><a style="color:white;font:600 14px Arial;text-decoration:none;padding:7px" href="../index.html">All guides</a><a style="color:white;font:600 14px Arial;text-decoration:none;padding:7px" href="../roadmap.html">Roadmap</a></div></body>

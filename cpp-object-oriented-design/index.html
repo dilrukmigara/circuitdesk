@@ -1,0 +1,218 @@
+<!doctype html><html lang="si"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C++ Object Lab · සිංහල</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f2eb;color:#292d38;font:16px/1.85 system-ui,sans-serif}header{background:#232538;color:white;padding:clamp(28px,6vw,80px);border-bottom:7px solid #ebad72}header small{color:#f1bd90}h1{font-size:clamp(38px,7vw,84px);line-height:1.03;letter-spacing:-.06em;margin:12px 0}main{max-width:1220px;margin:25px auto;display:grid;grid-template-columns:245px minmax(0,1fr);gap:25px;padding:0 18px}nav{position:sticky;top:12px;align-self:start;max-height:94vh;overflow:auto}nav a{display:block;text-decoration:none;font-size:14px;padding:6px;color:#51456b}section{background:#fff;border:1px solid #dcd9d2;border-radius:14px;padding:clamp(18px,3.8vw,44px);margin-bottom:18px}small{color:#765486;font:700 12px monospace;letter-spacing:.12em}h2{line-height:1.35;margin:10px 0}pre{background:#202330;color:#e4eadc;padding:15px;overflow:auto;border-radius:8px;font:14px/1.55 monospace}details,aside,label{border-top:1px solid #dedbd2;padding:12px 0}aside{background:#f3f3eb;padding:12px;margin:12px 0}summary,label{cursor:pointer}label{display:block;color:#584369}a.download{background:#544365;color:white;padding:9px 14px;display:inline-block;border-radius:8px;text-decoration:none}td,th{text-align:left;vertical-align:top;border-bottom:1px solid #ddd;padding:7px}progress{accent-color:#e6ad74}@media(max-width:780px){main{display:block}nav{position:static;max-height:190px;margin-bottom:20px}td,th{padding:3px;font-size:14px}}</style><header><small>C++17 / සිංහල වැඩපොත</small><h1>Object Lab</h1><p>Object එකක state එක රැකගන්න තැනින්, පාරිභෝගිකයෙකුගේ rental ticket එක හසුරුවන තැනට.</p><progress id="bar"></progress> <span id="count"></span></header><main><nav><a href="#s0">01　පළමු දවස · Mac එක සූදානම් කරමු</a><a href="#s1">02　Class සහ object · වෙන වෙනම ගණන් දෙකක්</a><a href="#s2">03　Constructor, validation සහ encapsulation</a><a href="#s3">04　Composition · object එකක් ඇතුළේ තවත් object එකක්</a><a href="#s4">05　Abstraction, inheritance සහ runtime polymorphism</a><a href="#s5">06　Overload, override සහ object slicing</a><a href="#s6">07　Lifetime, destructor, copy සහ move</a><a href="#s7">08　SOLID සහ test doubles · design එක පරීක්ෂා කරන්න</a><a href="#s8">09　Design review · interview එකක පැහැදිලි කරන්න</a><a href="#s9">10　Final project · Catering Rental Desk</a></nav><div><section id="s0"><small>LESSON 01</small><h2>පළමු දවස · Mac එක සූදානම් කරමු</h2><p>පිඟන් 20ක් තිබෙන තැනකින් 12ක් නිකුත් කළා කියලා හිතන්න. ඉතිරි 8ට වඩා වැඩි ගණනක් දෙවැනි වතාවේ නිකුත් කරන්න බැරි බව දන්නේ කවුද? OOP ඉගෙනගන්න හොඳ ප්‍රශ්නයක් ඒක. State එක කොතැනද, ඒක වෙනස් කරන්න අවසර කාටද, ඒ වෙනස වලංගුද කියලා code එකෙන් ප්‍රකාශ කරන්න අපි ඉගෙනගමු.</p><p>සති හයක සැලැස්මක් ලෙස මුල් සතියේ classes හා constructors, දෙවැනි සතියේ encapsulation හා composition, තුන්වැනි සතියේ interfaces හා polymorphism, හතරවැනි සතියේ lifetime හා testing, අවසාන සති දෙකේ project එක කරන්න. සෑම lab එකකටම මුලින් output එක අනුමාන කරලා, run කරලා, එක rule එකක් වෙනස් කරලා බලන්න.</p><h3>Mac Terminal එකෙන්</h3><pre><code>clang++ --version
+# Compiler එක නැත්නම්
+xcode-select --install</code></pre><p>පහළින් source ZIP එක ගෙන extract කරන්න. Finder එකෙන් extract කළ folder එකේ Terminal එක විවෘත කරන්න. මේ සෑම lab file එකකටම තමන්ගේ main() එකක් තියෙන නිසා වරකට එකක් compile කරන්න.</p><pre><code>clang++ -std=c++17 -Wall -Wextra lab01.cpp -o lab
+./lab</code></pre><p><a class="download" href="data:application/zip;base64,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" download="OOP_Labs.zip">↓ Labs සහ final project source ගන්න</a></p><label><input type="checkbox" value="0"> මේ කොටස පුහුණු වුණා</label></section><section id="s1"><small>LESSON 02</small><h2>Class සහ object · වෙන වෙනම ගණන් දෙකක්</h2><p>Class එක type එකක් නිර්වචනය කරනවා. Object එක ඒ type එකේ නිශ්චිත instance එකක්. පහළ Counter objects දෙකේ methods එකම වුණත් count දෙක වෙන වෙනම ගබඩා වෙනවා.</p><pre><code>#include &lt;iostream&gt;
+class Counter {
+    int value_ = 0;
+public:
+    void add() { ++value_; }
+    int value() const { return value_; }
+};
+int main() {
+    Counter chairs, plates;
+    chairs.add();
+    chairs.add();
+    std::cout &lt;&lt; chairs.value() &lt;&lt; &quot; &quot; &lt;&lt; plates.value();
+}</code></pre><details><summary>Run කිරීමට කලින් output එක අනුමාන කරන්න</summary><pre><code>2 0</code></pre></details><h3>ඔයාගේ වෙනස</h3><p>plates.add() එකක් දාලා output එක බලන්න. value() එකට const දාලා තියෙන්නේ ඇයි?</p><details><summary>පිළිතුර බලන්න</summary><p>2 1 ලැබේ. const member function එකෙන් මේ object එකේ සාමාන්‍ය data members වෙනස් කරන්න බැහැ.</p></details><aside><b>Firmware එකකට ගෙනියමු</b><br>PIR sensors හතරකට වෙන වෙනම trigger counters හතරක් එකම class එකෙන් හදාගන්න.</aside><label><input type="checkbox" value="1"> මේ කොටස පුහුණු වුණා</label></section><section id="s2"><small>LESSON 03</small><h2>Constructor, validation සහ encapsulation</h2><p>Constructor එක object එක සෑදෙන මොහොතේ වලංගු state එකක් පිහිටුවනවා. private member එක වෙනස් කරන්න caller එකට method එකක් හරහා යන්න සිදුවෙන නිසා “stock ශූන්‍යයට අඩු වෙන්න බැහැ” කියන invariant එක එක තැනකින් රකින්න පුළුවන්.</p><pre><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+class Stock {
+    int left_;
+public:
+    explicit Stock(int n) : left_(n) {
+        if (n &lt; 0) throw std::invalid_argument(&quot;negative stock&quot;);
+    }
+    bool issue(int n) {
+        if (n &lt;= 0 || n &gt; left_) return false;
+        left_ -= n;
+        return true;
+    }
+    int left() const { return left_; }
+};
+int main() {
+    Stock chairs(8);
+    std::cout &lt;&lt; chairs.issue(9) &lt;&lt; &quot; &quot; &lt;&lt; chairs.left();
+}</code></pre><details><summary>Run කිරීමට කලින් output එක අනුමාන කරන්න</summary><pre><code>0 8</code></pre></details><h3>ඔයාගේ වෙනස</h3><p>issue(8), ඉන්පසු issue(1) run කරන්න. setLeft(int) ඕනෑද?</p><details><summary>පිළිතුර බලන්න</summary><p>පළමු call එක සාර්ථකයි, දෙවැනි එක reject වෙනවා. Generic setter එකකින් validation මඟහැර යන්න ඉඩ හැදෙන නිසා issue වගේ අර්ථයක් ඇති method එක හොඳයි.</p></details><aside><b>Firmware එකකට ගෙනියමු</b><br>Motor target එකකට යාන්ත්‍රික සීමාවක් තියෙනවා. setAngle() හරහා range එක පරීක්ෂා කරන්න.</aside><label><input type="checkbox" value="2"> මේ කොටස පුහුණු වුණා</label></section><section id="s3"><small>LESSON 04</small><h2>Composition · object එකක් ඇතුළේ තවත් object එකක්</h2><p>Rental එකකට එහි return count එක තියාගන්න පුළුවන්. Desk එක එවැනි rentals කිහිපයක් අයිති කරගනී. මෙය has-a සම්බන්ධයක්. Value member එකේ lifetime එක එය අයිති object එකට බැඳී තියෙනවා.</p><pre><code>#include &lt;iostream&gt;
+#include &lt;array&gt;
+struct Line {
+    int issued;
+    int returned;
+    int pending() const { return issued - returned; }
+};
+struct Order {
+    std::array&lt;Line, 2&gt; lines;
+    int pending() const {
+        int total = 0;
+        for (const auto&amp; line : lines) total += line.pending();
+        return total;
+    }
+};
+int main() {
+    Order order{{Line{10, 7}, Line{6, 4}}};
+    std::cout &lt;&lt; order.pending();
+}</code></pre><details><summary>Run කිරීමට කලින් output එක අනුමාන කරන්න</summary><pre><code>5</code></pre></details><h3>ඔයාගේ වෙනස</h3><p>දෙවැනි line එකේ returned අගය 7 කළොත් මොකද වෙන්නේ? මෙය production model එකකට ගෙනියන්නේ කොහොමද?</p><details><summary>පිළිතුර බලන්න</summary><p>දෙවැනි line එක −1 දෙන නිසා total එක වැරදියි. Final project එකේ private fields සහ receive() rule එකෙන් මෙය වළක්වනවා.</p></details><aside><b>Firmware එකකට ගෙනියමු</b><br>Robot controller එකකට encoder එකක් සහ motor driver එකක් තියෙනවා. Controller එක motor driver වර්ගයක් කියලා inheritance කරන්න අවශ්‍ය නැහැ.</aside><label><input type="checkbox" value="3"> මේ කොටස පුහුණු වුණා</label></section><section id="s4"><small>LESSON 05</small><h2>Abstraction, inheritance සහ runtime polymorphism</h2><p>Interface එක caller එකට අවශ්‍ය හැසිරීම කියනවා. = 0 යනු pure virtual method එකක්. Derived class එක override එක සපයනවා. Base reference එකෙන් method එක කැඳවද්දී සැබෑ object type එක අනුව implementation එක තෝරාගන්නවා.</p><pre><code>#include &lt;iostream&gt;
+struct Sensor {
+    virtual int read() const = 0;
+    virtual ~Sensor() = default;
+};
+struct BenchSensor : Sensor {
+    int read() const override { return 25; }
+};
+struct HotSensor : Sensor {
+    int read() const override { return 85; }
+};
+bool alarm(const Sensor&amp; sensor) { return sensor.read() &gt;= 80; }
+int main() {
+    BenchSensor bench;
+    HotSensor hot;
+    std::cout &lt;&lt; alarm(bench) &lt;&lt; &quot; &quot; &lt;&lt; alarm(hot);
+}</code></pre><details><summary>Run කිරීමට කලින් output එක අනුමාන කරන්න</summary><pre><code>0 1</code></pre></details><h3>ඔයාගේ වෙනස</h3><p>80 ලබාදෙන BoundarySensor එකක් එකතු කරන්න. alarm() වෙනස් කිරීමට අවශ්‍යද?</p><details><summary>පිළිතුර බලන්න</summary><p>අලුත් derived class එක read() තුළ 80 දුන්නොත් alarm true. Interface contract එක ඒ ආකාරයෙන්ම පවතින නිසා caller එක වෙනස් කරන්න අවශ්‍ය නැහැ.</p></details><aside><b>Firmware එකකට ගෙනියමු</b><br>එකම controller එකට bench test එකේ fake sensor එකත් board එකේ GPIO adapter එකත් ලබාදෙන්න. මෙය dependency injection උදාහරණයක්.</aside><label><input type="checkbox" value="4"> මේ කොටස පුහුණු වුණා</label></section><section id="s5"><small>LESSON 06</small><h2>Overload, override සහ object slicing</h2><p>Overload එකකදී parameter type එක අනුව compiler එක function එක තෝරනවා. Override එකකදී virtual method එකට runtime object එක වැදගත්. Derived object එක concrete base එකකට value ලෙස copy කළොත් derived කොටස නැතිවෙනවා. එය slicing.</p><pre><code>#include &lt;iostream&gt;
+struct Device {
+    virtual const char* name() const { return &quot;device&quot;; }
+    virtual ~Device() = default;
+};
+struct Camera : Device {
+    const char* name() const override { return &quot;camera&quot;; }
+};
+void show(int n) { std::cout &lt;&lt; n; }
+void show(const Device&amp; d) { std::cout &lt;&lt; d.name(); }
+int main() {
+    Camera cam;
+    Device copy = cam;
+    show(2);
+    std::cout &lt;&lt; &quot; &quot;;
+    show(cam);
+    std::cout &lt;&lt; &quot; &quot;;
+    show(copy);
+}</code></pre><details><summary>Run කිරීමට කලින් output එක අනුමාන කරන්න</summary><pre><code>2 camera device</code></pre></details><h3>ඔයාගේ වෙනස</h3><p>Device copy = cam වෙනුවට const Device& copy = cam යොදා output එක අනාවැකි කියන්න.</p><details><summary>පිළිතුර බලන්න</summary><p>2 camera camera. Reference එක මුල් Camera object එකම දකිනවා. override keyword එක වැරදි signature එකක් compile වෙලාවේ හඳුනාගන්න උදව් කරනවා.</p></details><aside><b>Firmware එකකට ගෙනියමු</b><br>වෙනස් sensors ගොඩක් එකතුවක් හදද්දී base values ගබඩා කිරීමෙන් හැසිරීම නැතිවෙන්න පුළුවන්.</aside><label><input type="checkbox" value="5"> මේ කොටස පුහුණු වුණා</label></section><section id="s6"><small>LESSON 07</small><h2>Lifetime, destructor, copy සහ move</h2><p>Value copy කළාම වෙනම value එකක් ලැබේ. Resource ownership මාරු කිරීම සඳහා move භාවිතා කළ හැකියි. unique_ptr එකම object එකේ එකම owner වීම ප්‍රකාශ කරනවා. Scope එක අවසන් වුණාම destructor එක resource එක නිදහස් කරනවා. මේ අදහස RAII.</p><pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;utility&gt;
+#include &lt;string&gt;
+int main() {
+    std::string first = &quot;tray&quot;;
+    auto second = first;
+    second += &quot; B&quot;;
+    auto owner = std::make_unique&lt;int&gt;(7);
+    auto next = std::move(owner);
+    std::cout &lt;&lt; first &lt;&lt; &quot; / &quot; &lt;&lt; second &lt;&lt; &quot; / &quot;
+              &lt;&lt; (owner == nullptr) &lt;&lt; &quot; / &quot; &lt;&lt; *next;
+}</code></pre><details><summary>Run කිරීමට කලින් output එක අනුමාන කරන්න</summary><pre><code>tray / tray B / 1 / 7</code></pre></details><h3>ඔයාගේ වෙනස</h3><p>auto next = owner ලෙස ලියලා compiler message එක කියවන්න. මෙහි std::move අයින් කළාම ඇයි compile වෙන්නේ නැත්තේ?</p><details><summary>පිළිතුර බලන්න</summary><p>unique_ptr copy කිරීම තහනම්. Ownership දෙදෙනෙකුට යන්න බැහැ. string, vector සහ වෙනත් RAII members යොදා class එකක් සෑදුවොත් බොහෝවිට custom destructor/copy/move ලියන්න අවශ්‍ය නැහැ. ඒකට Rule of Zero කියනවා.</p></details><aside><b>Firmware එකකට ගෙනියමු</b><br>Hardware peripheral එකක owner කවුද කියලා පැහැදිලි කරන්න. තාවකාලිකව භාවිතා කරන function එකකට reference එකක් දීම ප්‍රමාණවත්.</aside><label><input type="checkbox" value="6"> මේ කොටස පුහුණු වුණා</label></section><section id="s7"><small>LESSON 08</small><h2>SOLID සහ test doubles · design එක පරීක්ෂා කරන්න</h2><p>SRP අනුව stock ගණනය සහ receipt print කිරීම වෙනස් හේතු දෙකකට වෙනස් වෙනවා. OCP අනුව නව output device එකක් එකතු කරන විට business rule එක එලෙසම තිබිය හැකියි. LSP අනුව replacement එක මුල් contract එක රැකිය යුතුයි. ISP අනුව caller ට ඕනෑ කුඩා interface එකක් දෙන්න. DIP අනුව core එක concrete printer එකට වඩා receipt output contract එක මත රඳා පවතිනවා.</p><pre><code>#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+struct ReceiptSink {
+    virtual void write(int pending) = 0;
+    virtual ~ReceiptSink() = default;
+};
+struct Recorder : ReceiptSink {
+    int last = -1;
+    void write(int pending) override { last = pending; }
+};
+void receipt(int issued, int returned, ReceiptSink&amp; out) {
+    out.write(issued - returned);
+}
+int main() {
+    Recorder fake;
+    receipt(12, 5, fake);
+    assert(fake.last == 7);
+    std::cout &lt;&lt; &quot;Receipt test passed&quot;;
+}</code></pre><details><summary>Run කිරීමට කලින් output එක අනුමාන කරන්න</summary><pre><code>Receipt test passed</code></pre></details><h3>ඔයාගේ වෙනස</h3><p>ConsoleSink එකක් ලියලා එකම receipt() function එකෙන් console එකටත් result එක දෙන්න.</p><details><summary>පිළිතුර බලන්න</summary><p>ReceiptSink වලින් derive කර write(int pending) තුළ std::cout << pending; යොදන්න. Test එක සැබෑ printer එකක් නැතුව business result එක බලනවා. Input දෙක වලංගු බව මෙහි callerගේ වගකීමයි.</p></details><aside><b>Firmware එකකට ගෙනියමු</b><br>I/O boundary එකට fake එක දාන්න. හැම data class එකකටම interface එකක් අවශ්‍ය නැහැ.</aside><label><input type="checkbox" value="7"> මේ කොටස පුහුණු වුණා</label></section><section id="s8"><small>LESSON 09</small><h2>Design review · interview එකක පැහැදිලි කරන්න</h2><p><b>Scenario:</b> උපාංග දෙකේම temperature කියවීමක් තියෙනවා. එකක් ADC, අනික I²C. Business rule එක 80 ඉක්මවීම සොයනවා. Class boundaries කීයක් අවශ්‍යද?</p><details><summary>උත්තරයක් ගොඩනඟන්න</summary><p>Temperature reading contract එක temperature unit එකත් කියන්න ඕනෑ. Implementations දෙකම °C දෙන්න. එකක් °F දුන්නොත් method signature එක ගැළපුණත් callerගේ contract එක බිඳෙනවා. Threshold එකේ සමාන අගයත් ඇතුළත්ද කියලා requirement එකෙන් තීරණය කරන්න. Fake එකකින් 79, 80, 81 පරීක්ෂා කරන්න.</p></details><p><b>Paper exercise:</b> Customer, Chair, Rental, Return සහ Report යන වචන හැම එකකටම class එකක් අවශ්‍යද? හැම එකක්ම වෙනම class කරන කලින් එය රකින rule එකක් ලියන්න.</p><details><summary>Project එකට ගැළපෙන තීරණය</summary><p>එකම වර්ගයේ chairs පමණක් හසුරුවන demo එකේ chair එකින් එක හඳුනාගන්න අවශ්‍ය නැහැ. Stock count එක ප්‍රමාණවත්. Return එක Rental එකේ state change එකක්. Ticket එකකට partial returns ගණන සුරක්ෂිතව එකතු කිරීම Rental එකට දෙන්න. Desk එක මුළු stock එක සහ tickets අතර consistency රකිනවා.</p></details><label><input type="checkbox" value="8"> මේ කොටස පුහුණු වුණා</label></section><section id="s9"><small>LESSON 10</small><h2>Final project · Catering Rental Desk</h2><p>ඔයාගේ catering rental idea එකෙන් job interview එකක demo කළ හැකි console project එකක් හදමු. පුටු 20ක් තියෙන service එකක rental ticket එකකින් බඩු නිකුත් කරන්න, කොටස් වශයෙන් ආපසු ගන්න, තව ලැබිය යුතු ප්‍රමාණය බලන්න. මේ version එක Terminal session එක තුළ දත්ත තබාගන්නවා. Program එක වහලා නැවත ඇරියොත් demo stock එක 20ට ආපහු එනවා.</p><table><tr><th>කොටස</th><th>වගකීම</th><th>රකින නීතිය</th></tr><tr><td>Rental</td><td>එක ticket එකේ issued, returned සහ outstanding ගණන්</td><td>0 ≤ returned ≤ issued</td></tr><tr><td>RentalDesk</td><td>Ticket ID එකෙන් Rental එක සොයයි. Stock නිකුත් කරයි, බාර ගනී.</td><td>available + සියලු outstanding = 20</td></tr><tr><td>main.cpp</td><td>Text commands කියවලා result එක පෙන්වයි.</td><td>වැරදි input එකෙන් stock වෙනස් වෙන්නේ නැහැ.</td></tr></table><h3>විසඳුම බලන්න කලින් මේ පියවර කරන්න</h3><ol><li><b>Rental class එක.</b> issued_ සහ returned_ private කරන්න. outstanding() const සහ receive(int) ලියන්න. 12කින් 5ක් බාර ගත් විට 7ක් ඉතිරිද බලන්න.</li><li><b>Desk එක.</b> map එකක ticket ID → Rental තබන්න. issue() අලුත් ID එකක් සහ ප්‍රමාණවත් stock එකක් පරීක්ෂා කරලා පමණක් stock අඩු කරන්න.</li><li><b>Return transaction එක.</b> ID එක සොයන්න. Rental එක return එක පිළිගත්තොත් විතරක් available වැඩි කරන්න. ප්‍රතික්ෂේප වුණු return එකට පෙර හා පසු stock එකම බව assert කරන්න.</li><li><b>CLI එක.</b> issue A 12, return A 5, status සහ quit commands සපයන්න. Main එක ගණන් වෙනස් කරන හැම අවස්ථාවක්ම RentalDesk method එකක් හරහා යවන්න.</li><li><b>Acceptance test එක.</b> එකම ID දෙවරක් නිකුත් කරන්න, නොදන්නා ID එකකට return කරන්න, ඉතිරියට වඩා එකක් වැඩිපුර return කරන්න. හැම reject එකකටම state එක එලෙසම තිබිය යුතුයි.</li></ol><h3>Build කරලා demo කරන්න</h3><pre><code>clang++ -std=c++17 -Wall -Wextra tests.cpp -o tests
+./tests
+clang++ -std=c++17 -Wall -Wextra main.cpp -o rental
+./rental</code></pre><pre><code>issue A 12
+return A 5
+return A 8
+status
+quit</code></pre><p>පිළිවෙළින් OK, OK, Rejected. Status එකේ Available: 13 සහ A outstanding: 7. ඔබේ README එකට මේ trace එකත්, අසාර්ථක return එක stock වෙනස් නොකළ බවත් එක් කරන්න.</p><p><a class="download" href="data:application/zip;base64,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" download="OOP_Labs.zip">↓ Project සහ labs බාගන්න</a></p><details><summary>rental.hpp</summary><pre><code>#pragma once
+#include &lt;map&gt;
+#include &lt;stdexcept&gt;
+#include &lt;string&gt;
+
+class Rental {
+    int issued_;
+    int returned_ = 0;
+public:
+    explicit Rental(int quantity) : issued_(quantity) {
+        if (quantity &lt;= 0) throw std::invalid_argument(&quot;Quantity must be positive&quot;);
+    }
+    int outstanding() const { return issued_ - returned_; }
+    bool receive(int quantity) {
+        if (quantity &lt;= 0 || quantity &gt; outstanding()) return false;
+        returned_ += quantity;
+        return true;
+    }
+};
+
+class RentalDesk {
+    int available_;
+    std::map&lt;std::string, Rental&gt; tickets_;
+public:
+    explicit RentalDesk(int stock) : available_(stock) {
+        if (stock &lt; 0) throw std::invalid_argument(&quot;Negative stock&quot;);
+    }
+    bool issue(const std::string&amp; ticket, int quantity) {
+        if (ticket.empty() || quantity &lt;= 0 || quantity &gt; available_) return false;
+        if (!tickets_.try_emplace(ticket, quantity).second) return false;
+        available_ -= quantity;
+        return true;
+    }
+    bool receive(const std::string&amp; ticket, int quantity) {
+        auto it = tickets_.find(ticket);
+        if (it == tickets_.end() || !it-&gt;second.receive(quantity)) return false;
+        available_ += quantity;
+        return true;
+    }
+    int available() const { return available_; }
+    const auto&amp; tickets() const { return tickets_; }
+};
+</code></pre></details><details><summary>main.cpp</summary><pre><code>#include &quot;rental.hpp&quot;
+#include &lt;iostream&gt;
+#include &lt;sstream&gt;
+int main() {
+    RentalDesk desk(20);
+    std::cout &lt;&lt; &quot;20 chairs | issue ID QTY | return ID QTY | status | quit\n&quot;;
+    std::string line;
+    while (std::getline(std::cin, line)) {
+        std::istringstream input(line);
+        std::string command, id, extra;
+        int quantity{};
+        input &gt;&gt; command;
+        if (command == &quot;quit&quot; &amp;&amp; !(input &gt;&gt; extra)) break;
+        if (command == &quot;status&quot; &amp;&amp; !(input &gt;&gt; extra)) {
+            std::cout &lt;&lt; &quot;Available: &quot; &lt;&lt; desk.available() &lt;&lt; &#x27;\n&#x27;;
+            for (const auto&amp; [ticket, rental] : desk.tickets())
+                std::cout &lt;&lt; ticket &lt;&lt; &quot; outstanding: &quot; &lt;&lt; rental.outstanding() &lt;&lt; &#x27;\n&#x27;;
+            continue;
+        }
+        if (!(input &gt;&gt; id &gt;&gt; quantity) || (input &gt;&gt; extra)) {
+            std::cout &lt;&lt; &quot;Invalid command\n&quot;;
+            continue;
+        }
+        bool ok = false;
+        if (command == &quot;issue&quot;) ok = desk.issue(id, quantity);
+        else if (command == &quot;return&quot;) ok = desk.receive(id, quantity);
+        std::cout &lt;&lt; (ok ? &quot;OK&quot; : &quot;Rejected&quot;) &lt;&lt; &#x27;\n&#x27;;
+    }
+}
+</code></pre></details><details><summary>tests.cpp</summary><pre><code>#include &quot;rental.hpp&quot;
+#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+int main() {
+    RentalDesk desk(20);
+    assert(!desk.issue(&quot;&quot;, 1));
+    assert(!desk.issue(&quot;A&quot;, 0));
+    assert(!desk.issue(&quot;A&quot;, 21));
+    assert(desk.issue(&quot;A&quot;, 12));
+    assert(!desk.issue(&quot;A&quot;, 1));
+    assert(desk.issue(&quot;B&quot;, 8));
+    assert(desk.available() == 0);
+    assert(!desk.receive(&quot;C&quot;, 1));
+    assert(!desk.receive(&quot;A&quot;, -1));
+    assert(desk.receive(&quot;A&quot;, 5));
+    assert(!desk.receive(&quot;A&quot;, 8));
+    assert(desk.available() == 5);
+    assert(desk.tickets().at(&quot;A&quot;).outstanding() == 7);
+    assert(desk.receive(&quot;A&quot;, 7));
+    assert(!desk.receive(&quot;A&quot;, 1));
+    assert(desk.receive(&quot;B&quot;, 8));
+    assert(desk.available() == 20);
+    std::cout &lt;&lt; &quot;All rental checks passed\n&quot;;
+}
+</code></pre></details><h3>තනියම කරන අවසන් challenge එක</h3><p>පුටු සහ පිඟන් දෙවර්ගයම හසුරුවන්න. Stock එක item code අනුව තබන්න. එක ticket එකේ lines කිහිපයක් compose කරන්න. එක් line එකකට අතිරික්ත return එකක් ආවොත් අනෙක් line එකේ outstanding වෙනස් නොවිය යුතුයි. මේ case එකට test එකක් ලියා පසුව implementation එක ලියන්න.</p><label><input type="checkbox" value="9"> මේ කොටස පුහුණු වුණා</label></section></div></main><script>const boxes=[...document.querySelectorAll('input')];const key='cpp-oop-si-v1';let saved=[];try{saved=JSON.parse(localStorage.getItem(key))||[]}catch{}function render(){const n=boxes.filter(x=>x.checked).length;bar.max=boxes.length;bar.value=n;count.textContent=n+' / '+boxes.length}boxes.forEach(x=>{x.checked=saved.includes(x.value);x.onchange=()=>{render();try{localStorage.setItem(key,JSON.stringify(boxes.filter(b=>b.checked).map(b=>b.value)))}catch{count.textContent+=' · මේ session එකට පමණයි'}}});render()</script><div style="position:fixed;bottom:10px;left:9px;z-index:2147483647;background:#152442;border-radius:25px;padding:9px;box-shadow:0 2px 9px #0003"><a style="color:white;font:600 14px Arial;text-decoration:none;padding:7px" href="../index.html">All guides</a><a style="color:white;font:600 14px Arial;text-decoration:none;padding:7px" href="../roadmap.html">Roadmap</a></div></body>

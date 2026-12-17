@@ -1,0 +1,24 @@
+<!doctype html><html lang="si"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Terminal & Files · CircuitDesk</title>
+<style>
+body{margin:auto;width:min(780px,92%);font:17px/1.9 Arial,sans-serif;color:#172845;background:#f3f7fc}nav,footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:22px 0}a{font-weight:bold;text-decoration:none;color:#2151c6}header,main,aside{padding:clamp(18px,4vw,36px);border-radius:21px;margin-bottom:16px;background:white}header{background:linear-gradient(110deg,#112342,#2358a7);color:white}small{letter-spacing:2px;color:#84f6d9;font-weight:bold}h1{font-size:clamp(30px,6vw,47px);line-height:1.14;margin:15px 0}h2{font-size:22px;line-height:1.5;margin:28px 0 10px}h2:first-child,p{margin:0}pre{overflow:auto;padding:19px;border-radius:14px;background:#102340;color:#ecf5ff;font:15px/1.7 monospace}summary{cursor:pointer;color:#2251bd;font-weight:bold}details{margin-top:15px}aside{background:#dff5ef}input,button{box-sizing:border-box;font:inherit;border:1px solid #aec3db;border-radius:10px;padding:6px 12px;margin:12px 6px 8px 0;max-width:100%}input{width:135px}button{background:#245bd9;color:white;cursor:pointer}output{display:block;font-weight:bold}footer{font-size:15px}
+</style><nav><a href="../index.html">CircuitDesk</a><a href="../roadmap.html">Roadmap</a></nav>
+<header><small>BASICS &nbsp; 1 / 5</small><h1>Terminal & Files</h1>Mac සහ Ubuntu වල project folder එකක් හදා sensor readings සොයන්න.</header>
+<main><h2>Path එකක් කියන්නේ මොකක්ද?</h2><p>Terminal එකේ command එකක් දෙන විට එය ක්‍රියාත්මක වන folder එකට working directory කියනවා. pwd මඟින් එහි සම්පූර්ණ ලිපිනය පෙන්වනවා. / වලින් පටන් ගන්න ලිපිනයක් absolute path එකක්. readings.txt වගේ relative path එකක් තේරුම් ගන්නේ දැන් ඉන්න folder එකට සාපේක්ෂවයි.</p><h2>Folder එකක් හදමු</h2><p>Mac Terminal හෝ Ubuntu Terminal එකේ පහත පේළි එකින් එක run කරන්න. mkdir අලුත් folder එකක් හදනවා. cd එයට යනවා. ls මඟින් ඇතුළේ තියෙන files බලන්න. මේ නම දැනටමත් තිබුණොත් අලුත් නමක් තෝරාගන්න.</p><pre><code>pwd
+mkdir circuit-practice
+cd circuit-practice
+printf &#x27;OK 21\nWARN 32\nOK 25\n&#x27; &gt; readings.txt
+ls
+cat readings.txt
+grep WARN readings.txt</code></pre><details><summary>ලැබිය යුතු පිළිතුර බලන්න</summary><pre>WARN 32</pre></details><h2>Output එක කියවමු</h2><p>cat මඟින් පේළි තුනම පෙන්වනවා. අවසාන grep command එකෙන් WARN අඩංගු පේළි විතරක් ලැබෙනවා. &gt; ලකුණ file එකේ කලින් තිබුණු දේ මකා අලුත් output එක ලියනවා. &gt;&gt; ලකුණ අගට එකතු කරනවා.</p></main>
+<aside><h2>ඔයාම කරලා බලන්න</h2>printf &#x27;WARN 37\n&#x27; &gt;&gt; readings.txt එක වරක් run කරන්න. ඉන්පසු grep WARN readings.txt | wc -l run කරන්න. මෙහි pipe ලකුණෙන් grep ප්‍රතිඵලය wc වෙත යවනවා.<details><summary>විසඳුම බලන්න</summary>2 ලැබෙනවා. No such file කියලා ආවොත් pwd සහ ls වලින් folder එක බලන්න. cd .. දුන්නොත් parent folder එකට යනවා.</details></aside>
+<main><h2>දැනුම පරීක්ෂා කරමු</h2><form id="test"><label for="answer">මුල් පේළි තුනට තවත් පේළි 4ක් එකතු කළොත් wc -l ගණන කීයද?</label><br><input required type="number" id="answer" placeholder="අගය"><button>පරීක්ෂා කරන්න</button><output id="result" aria-live="polite"></output></form>
+<button id="complete">Mark complete</button><p id="statusText"></p></main>
+<footer><a href="../roadmap.html">Roadmap</a><a href="../robot-maths/index.html">Next · Maths for Robotics</a></footer>
+<script>
+let done=new Set()
+try{done=new Set(JSON.parse(localStorage.cdDone||'[]'))}catch{}
+function refresh(){complete.textContent=done.has('terminal')?'Completed ✓ · Undo':'Mark complete'}
+refresh()
+complete.onclick=()=>{done.has('terminal')?done.delete('terminal'):done.add('terminal');refresh();try{localStorage.cdDone=JSON.stringify([...done])}catch{statusText.textContent='Storage unavailable'}}
+test.onsubmit=ev=>{ev.preventDefault();result.textContent=answer.valueAsNumber===7?'නිවැරදියි! සෑම පේළියක්ම newline එකකින් අවසන් වන නිසා 3 + 4 = 7.':'නැවත උත්සාහ කරන්න. '+"\u0db8\u0dd4\u0dbd\u0dca \u0d9c\u0dab\u0db1\u0da7 \u0d85\u0dbd\u0dd4\u0dad\u0dca \u0db4\u0dda\u0dc5\u0dd2 \u0d91\u0d9a\u0dad\u0dd4 \u0d9a\u0dbb\u0db1\u0dca\u0db1."}
+</script></html>

@@ -1,0 +1,27 @@
+<!doctype html><html lang="si"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Python Basics · CircuitDesk</title>
+<style>
+body{margin:auto;width:min(780px,92%);font:17px/1.9 Arial,sans-serif;color:#172845;background:#f3f7fc}nav,footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:22px 0}a{font-weight:bold;text-decoration:none;color:#2151c6}header,main,aside{padding:clamp(18px,4vw,36px);border-radius:21px;margin-bottom:16px;background:white}header{background:linear-gradient(110deg,#112342,#2358a7);color:white}small{letter-spacing:2px;color:#84f6d9;font-weight:bold}h1{font-size:clamp(30px,6vw,47px);line-height:1.14;margin:15px 0}h2{font-size:22px;line-height:1.5;margin:28px 0 10px}h2:first-child,p{margin:0}pre{overflow:auto;padding:19px;border-radius:14px;background:#102340;color:#ecf5ff;font:15px/1.7 monospace}summary{cursor:pointer;color:#2251bd;font-weight:bold}details{margin-top:15px}aside{background:#dff5ef}input,button{box-sizing:border-box;font:inherit;border:1px solid #aec3db;border-radius:10px;padding:6px 12px;margin:12px 6px 8px 0;max-width:100%}input{width:135px}button{background:#245bd9;color:white;cursor:pointer}output{display:block;font-weight:bold}footer{font-size:15px}
+</style><nav><a href="../index.html">CircuitDesk</a><a href="../roadmap.html">Roadmap</a></nav>
+<header><small>BASICS &nbsp; 4 / 5</small><h1>Python Basics</h1>Python 3 වලින් උෂ්ණත්ව දත්ත කියවා අනතුරු ඇඟවීම් ගණන් කරන්න.</header>
+<main><h2>Variable සහ list</h2><p>අගයකට නමක් දීලා නැවත භාවිත කරන්න පුළුවන්. limit = 30 කියන්නේ limit නමට 30 පැවරීමයි. readings කියන list එකේ අගයන් අනුපිළිවෙළින් තියෙනවා. readings[0] කියන්නේ මුල් අගය වන 24.</p><h2>පළමු program එක</h2><p>Terminal එකේ python3 --version බලන්න. Python 3 තියෙනවා නම් පහත code එක monitor.py ලෙස save කර එම folder එකේ python3 monitor.py run කරන්න. def මඟින් function එක හදනවා. return මඟින් එහි පිළිතුර ලබාදෙනවා.</p><pre><code>def is_hot(value, limit):
+    return value &gt;= limit
+
+readings = [24, 30, 33, 27]
+limit = 30
+count = 0
+for value in readings:
+    if is_hot(value, limit):
+        count += 1
+print(&quot;Alerts&quot;, count)</code></pre><details><summary>ලැබිය යුතු පිළිතුර බලන්න</summary><pre>Alerts 2</pre></details><h2>Loop එක අතින් කරමු</h2><p>for එක එක් වරකට එක අගයක් ගන්නවා. 24ට count 0යි. 30 සීමාවට සමාන නිසා 1යි. 33ට 2යි. 27ට වෙනසක් නැහැ. print එක වම් කෙළවරේ තියෙන නිසා loop එක අවසන් වූ පසුව එක වරක් පෙන්වනවා. IndentationError ආවොත් එක් මට්ටමකට spaces 4ක් යොදන්න.</p></main>
+<aside><h2>ඔයාම කරලා බලන්න</h2>list එක [29, 30, 31] ලෙස වෙනස් කරන්න. මුලින් &gt;= සමඟත් පසුව &gt; සමඟත් run කරන්න. හිස් list එකකුත් පරීක්ෂා කරන්න.<details><summary>විසඳුම බලන්න</summary>&gt;= සමඟ 2යි. &gt; සමඟ 1යි. හිස් list එකේ loop එක ක්‍රියාත්මක නොවන නිසා 0යි.</details></aside>
+<main><h2>දැනුම පරීක්ෂා කරමු</h2><form id="test"><label for="answer">limit එක 27 නම් මුල් readings වලින් >= පරීක්ෂාව සමත් වන ගණන කීයද?</label><br><input required type="number" id="answer" placeholder="අගය"><button>පරීක්ෂා කරන්න</button><output id="result" aria-live="polite"></output></form>
+<button id="complete">Mark complete</button><p id="statusText"></p></main>
+<footer><a href="../roadmap.html">Roadmap</a><a href="../cpp-basics/index.html">Next · C++ Basics</a></footer>
+<script>
+let done=new Set()
+try{done=new Set(JSON.parse(localStorage.cdDone||'[]'))}catch{}
+function refresh(){complete.textContent=done.has('python-basics')?'Completed ✓ · Undo':'Mark complete'}
+refresh()
+complete.onclick=()=>{done.has('python-basics')?done.delete('python-basics'):done.add('python-basics');refresh();try{localStorage.cdDone=JSON.stringify([...done])}catch{statusText.textContent='Storage unavailable'}}
+test.onsubmit=ev=>{ev.preventDefault();result.textContent=answer.valueAsNumber===3?'නිවැරදියි! 30, 33 සහ 27 සීමාවට සමාන හෝ වැඩියි.':'නැවත උත්සාහ කරන්න. '+"27\u0dad\u0dca \u0d9c\u0dab\u0db1\u0dca \u0d9a\u0dbb\u0db1\u0dca\u0db1."}
+</script></html>

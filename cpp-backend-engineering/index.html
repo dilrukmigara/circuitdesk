@@ -1,0 +1,265 @@
+<!doctype html><html lang="si"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LSEG • C++ Backend Study Guide</title><style>details{margin:12px 0}summary{color:#176253;font-weight:650}blockquote{margin:16px 0;padding:16px;background:#eef6ef}section[id^=lab]{border-top:4px solid #197364}*{box-sizing:border-box}body{margin:0;background:#f4f6f1;color:#182f30;font:16px/1.85 system-ui,sans-serif}header{background:#103739;color:white;padding:48px max(6vw,20px)}h1{font-size:clamp(32px,6vw,70px);line-height:1.1;margin:12px 0}main{max-width:900px;margin:auto;padding:20px}section{background:white;border:1px solid #d1ddda;border-radius:14px;padding:clamp(18px,4vw,36px);margin:18px 0}h2{line-height:1.5;margin:4px 0}small,b,a{color:#14665d}header small{color:#b4eacf}pre{background:#102e32;color:#ddf8eb;padding:16px;overflow:auto;border-radius:8px;line-height:1.55;font-size:14px}.lab{border-left:3px solid #e4aa43;padding-left:14px}nav a{display:inline-block;margin:5px 12px 5px 0}summary,label{cursor:pointer}article{border-top:1px solid #dae4dc;padding:12px 0}progress{accent-color:#13796d}h3{margin-bottom:4px}</style><header><small>MALABE · ENGINEERING GRADUATE PROGRAMME · JULY 2027</small><h1>C++ Backend Engineering Lab</h1><p>සිංහලෙන් ඉගෙනගන්න. Trade data කියවන backend එකක් හදන්න. ඔයාගේ තීරණ interview එකේ පැහැදිලි කරන්න.</p></header><main><nav><a href="#start">Eligibility</a><a href="#w01">Learning labs</a><a href="#advanced">Advanced labs</a><a href="#project">Project source</a><a href="#tests">Tests</a><a href="#assessment">Assessment</a><a href="#cv">CV</a></nav><section id="start"><h2>ඔයා සූදානම් වෙන්නේ මොන වැඩේටද?</h2><p>ඔයා දුන් දැන්වීම අනුව මේක Colombo–Malabe hub එකේ LSEG Markets division එකට permanent hire එකක්. පළමු මාස 12 තුළ induction, Engineering Bootcamp, group projects සහ Ignite හරහා පුහුණුව ලැබෙනවා. දවසේ වැඩේ තමයි requirement එක තේරුම්ගෙන කුඩා tasks වලට බෙදා, C++ හෝ Java වලින් වෙනසක් කරලා tests සහ review එක්ක team එකට භාරදීම.</p><p><b>Apply කරන්න කලින්</b> • Computer Science, Software Engineering හෝ Electronics/Electrical Engineering උපාධියක් සමඟ 2026 graduate කෙනෙක්ද, නැත්නම් 2027 ජූනි වන විට උපාධිය සම්පූර්ණ කරන 4th-year undergraduate කෙනෙක්ද බලන්න. Sri Lanka තුළ සීමා රහිතව වැඩ කිරීමේ අයිතිය ideal candidate profile එකේ සඳහන්. Graduate opportunities සසඳලා එක application එකක් යවන්න. Closing date එක දුන් දැන්වීමේ සඳහන් වෙලා නැහැ.</p><p>ඔයා දැනට ESP32 sensor readings server එකකට යවන ආකාරය දන්නවා. මෙතැනත් event එකක් ලැබෙනවා, validate කරනවා, state එක update කරනවා. Sensor reading එක වෙනුවට trade එකක් යොදාගෙන ඒ pattern එක C++ වලින් පුහුණු වෙමු.</p><p>සතියකට පැය 5–7ක් යොදාගන්න පුළුවන් කියලා සැලසුම් කරලා තියෙනවා. සෑම සතියකම theory කියවන්න, example එක run කරන්න, code එක වහලා ආයෙත් ලියන්න, test කර commit කරන්න. Application එක යැවීමේ දිනය වෙනම බලන්න.</p><progress max="14" value="0"></progress> <output>0 / 14</output></section><section id="w01"><small>WEEK 01</small><h2>Mac එකෙන් පළමු build එක</h2><p>Terminal එකෙන් clang++ --version බලන්න. Command එක හමු නොවුණොත් xcode-select --install කර installation අවසන් වූ පසු නැවත බලන්න. mkdir -p ~/Projects/trade-tape කර cd ~/Projects/trade-tape කරන්න. පහත කේතය main.cpp ලෙස save කරන්න.</p><pre>#include &lt;iostream&gt;
+int main() {
+    int price = 100, quantity = 2;
+    std::cout &lt;&lt; price * quantity &lt;&lt; '\n';
+}</pre><pre>clang++ -std=c++17 -Wall -Wextra -pedantic main.cpp -o demo
+./demo</pre><p class="lab"><b>ප්‍රායෝගික වැඩය</b><br>200 ලැබුණාද? Quantity එක 3 කළ පසු නැවත compile කර 300 ලැබෙන බව බලන්න. Source එක වෙනස් කළාට කලින් build කළ executable එක වෙනස් වෙන්නේ නැහැ.</p><label><input type="checkbox"> මේ වැඩය මට තනියම කරන්න පුළුවන්</label></section><section id="w02"><small>WEEK 02</small><h2>C++ වලින් input එක විශ්වාස කරන්න කලින්</h2><p>Variable එකක් අගයක් තබාගන්නවා. Function එකක් නමක් යටතේ නැවත භාවිත කළ හැකි ගණනයක් කරනවා. bool return කරන function එකකින් input පිළිගන්නවාද කියා caller ට කියන්න පුළුවන්.</p><pre>bool validQuantity(long long qty) {
+    return qty &gt;= 1 &amp;&amp; qty &lt;= 10000;
+}</pre><p class="lab"><b>ප්‍රායෝගික වැඩය</b><br>main එකට කලින් function එක දාලා 0, 1, 10000, 10001 සඳහා result print කරන්න. පිළිවෙළින් 0, 1, 1, 0 ලැබෙන්න ඕනෑ. ඉන්පසු quantity ලැයිස්තුවක් loop කර valid ගණන සොයන්න.</p><label><input type="checkbox"> මේ වැඩය මට තනියම කරන්න පුළුවන්</label></section><section id="w03"><small>WEEK 03</small><h2>STL සහ data structures තෝරන්න</h2><p>vector එකක events ලැබුණු පිළිවෙළ තබාගන්න පුළුවන්. set එකක unique IDs තබාගන්න පුළුවන්. map එකක symbol එකකට අදාළ summary එක key එකෙන් හොයාගන්න පුළුවන්. Ordered map එකේ keys අකාරාදී පිළිවෙළට ලැබෙන නිසා report එක නැවත run කළත් එකම පිළිවෙළ ලැබෙනවා.</p><pre>std::set&lt;std::string&gt; seen;
+for (const auto&amp; id : {"a", "b", "a"})
+    std::cout &lt;&lt; seen.insert(id).second &lt;&lt; ' ';</pre><p class="lab"><b>ප්‍රායෝගික වැඩය</b><br>set, string, iostream headers එක්කර run කරන්න. 1 1 0 ලැබෙන්නේ ඇයි? IDs n ක් vector එකක් මුල සිට සෙවීම O(n). Ordered set lookup O(log n). Reference එකකින් copy කිරීම අවම වෙනවා. const reference එකෙන් මුල් අගය වෙනස් කරන්න බැහැ.</p><label><input type="checkbox"> මේ වැඩය මට තනියම කරන්න පුළුවන්</label></section><section id="w04"><small>WEEK 04</small><h2>Market data එකෙන් ප්‍රශ්නයක් විසඳන්න</h2><p>Order එකක් කියන්නේ මිලදී ගැනීමට හෝ විකිණීමට ඉල්ලීමක්. Trade එකක් කියන්නේ සිදු වූ ගනුදෙනුවක්. අපේ backend එකට එන්නේ දැනටමත් සිදු වූ කෘත්‍රිම trades. ප්‍රශ්නය ‘ABC කොපමණ ප්‍රමාණයක්, සාමාන්‍යයෙන් කොපමණ මිලකට ගනුදෙනු වුණාද?’</p><pre>ID   SYMBOL  PRICE_IN_CENTS  QUANTITY
+t1   ABC     100             2
+t2   ABC     130             1</pre><p class="lab"><b>ප්‍රායෝගික වැඩය</b><br>Volume = 2 + 1 = 3. ගනුදෙනු වටිනාකම = 200 + 130 = 330 cents. VWAP = 330 / 3 = 110 cents. මිල දෙකේ සරල සාමාන්‍යය 115 වුණත් ඒකෙන් ගනුදෙනු ප්‍රමාණවල වෙනස නැති වෙනවා. මේ demo එක සම්පූර්ණ cents දක්වා පහළට වට කරනවා.</p><label><input type="checkbox"> මේ වැඩය මට තනියම කරන්න පුළුවන්</label></section><section id="w05"><small>WEEK 05</small><h2>Backend එක අදියර තුනකින් හදන්න</h2><p>User story එක මෙහෙම ලියන්න. “As a market-data analyst, I want repeated trade IDs counted once so that replaying a message does not inflate volume.” පළමුව input line එක tokens හතරකට බෙදන්න. ඊළඟට validation සහ duplicate check කරන්න. අවසානයේ summary වෙනස් කර report කරන්න.</p><pre>Input adapter   getline + istringstream
+Domain state    TradeTape + Summary
+Output adapter  status per line + sorted symbol totals</pre><p class="lab"><b>ප්‍රායෝගික වැඩය</b><br>පළමු commit එකේ එක symbol එකක් පමණක් ගණන් කරන්න. දෙවැනි commit එකේ symbols දෙකක් වෙන වෙනම ගණන් කරන්න. තෙවැනි commit එකේ duplicate එකක් එවලා totals වෙනස් නොවීම පෙන්වන්න. අසාර්ථක line එකකට ID එක කලින්ම reserve කළොත් පසුව නිවැරදි line එකත් reject වෙනවා.</p><label><input type="checkbox"> මේ වැඩය මට තනියම කරන්න පුළුවන්</label></section><section id="w06"><small>WEEK 06</small><h2>Quality සහ debugging</h2><p>Unit test එකෙන් එක නියමයක් හුදකලා කර බලනවා. Component test එකෙන් parser සහ state එක එකට වැඩ කරනවාද බලනවා. End-to-end test එකෙන් ඇත්ත executable එකට input යවා සම්පූර්ණ output එක සසඳනවා.</p><pre>Unit         validQuantity(0) → false
+Component    bad price for ID x → INVALID; corrected x → OK
+End-to-end   input.txt → executable → expected.txt</pre><p class="lab"><b>ප්‍රායෝගික වැඩය</b><br>Bug lab එකට duplicate check එක තාවකාලිකව ඉවත් කරන්න. පහත golden-output test එක fail වන හැටි බලන්න. වෙනස් වූ පළමු line එක සොයා fix කර නැවත test කරන්න. README එකේ symptom, cause, fix, regression case සටහන් කරන්න.</p><label><input type="checkbox"> මේ වැඩය මට තනියම කරන්න පුළුවන්</label></section><section id="w07"><small>WEEK 07</small><h2>Agile team එකක change එකක් භාරදෙන්න</h2><p>Issue එකේ අවශ්‍යතාව, example input, expected output ලියන්න. Feature branch එකක කුඩා වෙනසක් කරන්න. Pull request එකේ trade-off එක සහ test evidence ලියන්න. Review comment එකකට වෙනසක් හෝ සාධක සහිත පැහැදිලි කිරීමක් දෙන්න.</p><pre>git init
+git add tape.cpp
+git commit -m 'Aggregate synthetic trades by symbol'
+git switch -c feature/rejected-count</pre><p class="lab"><b>ප්‍රායෝගික වැඩය</b><br>ඔයාගේම extension එකක් ලෙස INVALID lines ගණන stderr වෙත ලියන්න. stdout contract එක පෙර පරිදිම තබන්න. Review කරන යාළුවෙකුට ‘duplicate එකක් rejected count එකට ඇතුළත්ද?’ කියා අහන්න. එකඟ වුණු rule එක issue එකට එක් කරන්න.</p><label><input type="checkbox"> මේ වැඩය මට තනියම කරන්න පුළුවන්</label></section><section id="w08"><small>WEEK 08</small><h2>Backend design interview එකට project එක දිගු කරන්න</h2><p>Process එක වසා නැවත ආරම්භ කළාම in-memory IDs නැති වෙනවා. Durable version එකක් සැලසුම් කරන්න. SQLite trades table එකේ id එක PRIMARY KEY කර price සහ qty integer ලෙස තබන්න. එක trade එකකට insert එක සහ summary update එක එකම transaction එකේ කරන්න.</p><pre>SELECT symbol, SUM(qty) AS volume,
+       SUM(price * qty) / SUM(qty) AS vwap_cents
+FROM trades GROUP BY symbol ORDER BY symbol;</pre><p class="lab"><b>ප්‍රායෝගික වැඩය</b><br>Paper design එකේ POST /trades සඳහා valid, invalid සහ conflicting-ID responses ලියන්න. GET /symbols/ABC සඳහා sample JSON එකක් අඳින්න. Future extension එක implement කළොත් restart කර එකම ID එක replay කරන test එකක් එකතු කරන්න.</p><label><input type="checkbox"> මේ වැඩය මට තනියම කරන්න පුළුවන්</label></section><section id="project"><small>PORTFOLIO PROJECT</small><h2>Trade Tape • C++17 market-data replay engine</h2><p>පහළ reference implementation එක සති 1–5 වැඩ සමඟ සසඳන්න. මෙය තනි process එකක synthetic events කියවන CLI backend එකක්. ID එක මුළු input stream එකටම unique. කලින් පිළිගත් ID එකක් වෙනස් payload එකක් සමඟ ආවත් DUPLICATE ලැබෙනවා. උපරිම valid events 100,000 යි. මේ සීමාව සහ price/quantity සීමා නිසා එකතුව signed 64-bit integer එකක තබන්න පුළුවන්.</p><details><summary>tape.cpp සම්පූර්ණ කේතය බලන්න</summary><pre>#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;set&gt;
+#include &lt;sstream&gt;
+#include &lt;string&gt;
+
+struct Summary {
+    long long volume = 0;
+    long long value = 0;
+};
+
+class TradeTape {
+    std::map&lt;std::string, Summary&gt; totals;
+    std::set&lt;std::string&gt; ids;
+public:
+    std::string ingest(const std::string&amp; line) {
+        std::istringstream in(line);
+        std::string id, symbol, extra;
+        long long price, qty;
+        if (!(in &gt;&gt; id &gt;&gt; symbol &gt;&gt; price &gt;&gt; qty) || in &gt;&gt; extra)
+            return "INVALID";
+        if (price &lt; 1 || price &gt; 1000000 || qty &lt; 1 || qty &gt; 10000)
+            return "INVALID";
+        if (ids.count(id)) return "DUPLICATE";
+        if (ids.size() &gt;= 100000) return "FULL";
+        ids.insert(id);
+        auto&amp; s = totals[symbol];
+        s.volume += qty;
+        s.value += price * qty;
+        return "OK";
+    }
+    void report(std::ostream&amp; out) const {
+        for (const auto&amp; [symbol, s] : totals)
+            out &lt;&lt; symbol &lt;&lt; ' ' &lt;&lt; s.volume &lt;&lt; ' ' &lt;&lt; s.value / s.volume &lt;&lt; '\n';
+    }
+};
+
+int main() {
+    TradeTape tape;
+    std::string line;
+    while (std::getline(std::cin, line))
+        std::cout &lt;&lt; tape.ingest(line) &lt;&lt; '\n';
+    tape.report(std::cout);
+}
+</pre></details><h3>Mac Terminal එකෙන් run කරන්න</h3><pre>clang++ -std=c++17 -Wall -Wextra -pedantic tape.cpp -o tape
+cat &gt; input.txt &lt;&lt;'EOF'
+t1 ABC 100 2
+t2 ABC 130 1
+t1 ABC 100 2
+bad
+EOF
+./tape &lt; input.txt</pre><p>Line එකකට status එකක් ලැබෙනවා. File එක අවසන් වුණාම symbol, total quantity සහ VWAP cents print වෙනවා. ./tape පමණක් run කළොත් input අවසන් කරන්න හිස් line එකක Ctrl+D ඔබන්න.</p></section><section id="tests"><h2>Pass වෙන බව ඔප්පු කරන්න</h2><pre>cat &gt; expected.txt &lt;&lt;'EOF'
+OK
+OK
+DUPLICATE
+INVALID
+ABC 3 110
+EOF
+./tape &lt; input.txt &gt; actual.txt
+diff -u expected.txt actual.txt</pre><p>diff output හිස් නම් files සමානයි. ඊළඟට මේ cases වෙන වෙනම fixtures වලට ලියන්න.</p><ul><li>හිස් file → output හිස්.</li><li>x B 10 0 පසුව x B 10 1 → INVALID, OK, B 1 10.</li><li>x Z 5 1 පසුව y A 3 2 → OK දෙකක්, A 2 3 සහ Z 1 5 යන පිළිවෙළ.</li><li>x A 5 1 extra → INVALID. Summary එක හිස්.</li><li>x A 100 1 සහ y A 101 1 → A 2 100. Rounding rule එක README එකට දාන්න.</li></ul><p>README එකට problem, data contract, build command, demo output, test commands සහ limitations දාන්න. Clone කළ වෙනත් folder එකකින් build කර tests නැවත run කරන්න. තත්පර 90ක demo එකේ duplicate case එකත් ඔයාම ලියපු extension එකත් පෙන්වන්න.</p></section><section id="advanced"><small>ADVANCED C++ · WEEKS 09–14</small><h2>Trade Tape engineering lab</h2><p>මුල් project එක build කරන්න දන්නවා නම් මෙතැනින් පටන් ගන්න. සතියකට එක lab එකක් කරන්න. පළමුව output එක අනුමාන කරන්න, ඉන්පසු run කරන්න. අවසානයේ අලුත් input එකකට code එක වෙනස් කර test එකක් commit කරන්න.</p><nav><a href="#lab0">1. Object lifetime සහ ownership</a><a href="#lab1">2. STL, iterators සහ binary search</a><a href="#lab2">3. Parsing සහ failure contract</a><a href="#lab3">4. Aggregation, invariants සහ integer arithmetic</a><a href="#lab4">5. Concurrency සහ atomic operation එකේ සීමාව</a><a href="#lab5">6. Throughput මැනීම සහ benchmark design</a><a href="#cap">Final engineering sprint</a></nav></section><section id="lab0"><small>ADVANCED LAB 1 / 6</small><h2>Object lifetime සහ ownership</h2><p>ESP32 එකෙන් ආ read එකක් function එක ඇතුළේ local object එකක තැබුවොත් function එක අවසන් වන විට ඒ object එකේ lifetime අවසන් වෙනවා. ඒකට reference එකක් පිටතට දුන්නොත් caller ළඟ තියෙන්නේ dangling reference එකක්. Value එකක් return කළොත් callerට තමන්ගේ object එක ලැබෙනවා. Dynamic allocation අවශ්‍ය විට unique_ptr එක owner එක පැහැදිලි කරනවා. Scope එක අවසන් වෙද්දී destructor එක resource එක මුදාහරින එක RAII රටාවයි.</p><h3>Run කරන්න කලින් හිතන්න</h3><p>Owner මාරු කළාම Trade object එකේ address එක වෙනස් වෙයිද?</p><details><summary>lab1.cpp · සම්පූර්ණ program එක</summary><pre>#include &lt;algorithm&gt;
+#include &lt;cassert&gt;
+#include &lt;charconv&gt;
+#include &lt;chrono&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;memory&gt;
+#include &lt;mutex&gt;
+#include &lt;optional&gt;
+#include &lt;set&gt;
+#include &lt;string_view&gt;
+#include &lt;system_error&gt;
+#include &lt;thread&gt;
+#include &lt;unordered_set&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+struct Trade { int price; };
+int main() {
+    auto first = std::make_unique&lt;Trade&gt;(Trade{120});
+    auto address = first.get();
+    auto second = std::move(first);
+    assert(!first &amp;&amp; second.get() == address);
+    std::cout &lt;&lt; second-&gt;price &lt;&lt; '\n';
+}</pre></details><pre>clang++ -std=c++17 -Wall -Wextra -pedantic -pthread lab1.cpp -o lab
+./lab</pre><details><summary>ප්‍රතිඵලය සහ හේතුව</summary><pre>120</pre><p>std::move කියන්නේ move කිරීමට ඉඩ දෙන cast එකක්. මෙතැන unique_ptr move constructor එක ownership ගෙන යනවා. මුල් pointer එක හිස්. address කියන්නේ owner කෙනෙක් නොවන නිසා second විනාශ වූ පසු එය භාවිත කරන්න බැහැ.</p></details><p class="lab"><b>ඔයා ලියන code එක</b><br>Trade එකකට string symbol එකක් දාන්න. වෙනම function එකකට const Trade& යවා symbol print කරන්න. unique_ptr එක copy කරන්න උත්සාහ කර compiler diagnostic කියවා ආපසු move කරන්න.</p><p><b>Project එකට යොදන්න</b><br>Trade කුඩා value object එකක් නම් vector<Trade> තේරීමෙන් එක් trade එකකට heap allocation එකක් අවශ්‍ය වීම වළක්වන්න පුළුවන්.</p><label><input type="checkbox"> වෙනස් කළ version එක run කර පැහැදිලි කරන්න පුළුවන්</label></section><section id="lab1"><small>ADVANCED LAB 2 / 6</small><h2>STL, iterators සහ binary search</h2><p>Sorted prices තිබුණොත් lower_bound එක target එකට සමාන හෝ වඩා විශාල පළමු element එක හොයනවා. හැම comparison එකකින්ම සෙවුම් පරාසය දෙකට බෙදෙන නිසා vector එකක comparisons O(log n). මැදට element එකක් insert කළොත් පසුපස values ගෙනයන්න වෙන නිසා O(n).</p><h3>Run කරන්න කලින් හිතන්න</h3><p>100 යන මිල දෙවරක් තියෙනකොට index එක කීයද?</p><details><summary>lab2.cpp · සම්පූර්ණ program එක</summary><pre>#include &lt;algorithm&gt;
+#include &lt;cassert&gt;
+#include &lt;charconv&gt;
+#include &lt;chrono&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;memory&gt;
+#include &lt;mutex&gt;
+#include &lt;optional&gt;
+#include &lt;set&gt;
+#include &lt;string_view&gt;
+#include &lt;system_error&gt;
+#include &lt;thread&gt;
+#include &lt;unordered_set&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; prices{90,100,100,120};
+    auto pos = std::lower_bound(prices.begin(), prices.end(), 100);
+    std::cout &lt;&lt; std::distance(prices.begin(), pos) &lt;&lt; '\n';
+    assert(std::lower_bound(prices.begin(), prices.end(), 121) == prices.end());
+}</pre></details><pre>clang++ -std=c++17 -Wall -Wextra -pedantic -pthread lab2.cpp -o lab
+./lab</pre><details><summary>ප්‍රතිඵලය සහ හේතුව</summary><pre>1</pre><p>end() යනු අන්තිම element එකට පසුව ඇති සීමාවයි. එය dereference කළ නොහැක. vector එක reallocate වුණොත් පරණ iterators හා references invalid වෙනවා.</p></details><p class="lab"><b>ඔයා ලියන code එක</b><br>equal_range භාවිත කර price 100 තියෙන ගණන print කරන්න. {}, {100}, {90,120} cases ලියන්න. insert එකෙන් පසු position නැවත සොයන්න.</p><p><b>Project එකට යොදන්න</b><br>Input එක නිතර වෙනස් වෙනවා නම් ordered map එකේ insert O(log n). Price snapshot එකක් වරක් sort කර නැවත නැවත කියවන විට contiguous vector එකත් මැන බලන්න.</p><label><input type="checkbox"> වෙනස් කළ version එක run කර පැහැදිලි කරන්න පුළුවන්</label></section><section id="lab2"><small>ADVANCED LAB 3 / 6</small><h2>Parsing සහ failure contract</h2><p>Parser එකේ වගකීම text එකෙන් වලංගු domain value එකක් සෑදීමයි. Optional එකකට value එකක් හෝ empty state එකක් තිබිය හැකි නිසා invalid input එක 0 සමඟ පැටලෙන්නේ නැහැ. from_chars එක අවසන් වුණු තැනත් error code එකත් වෙන වෙනම කියනවා.</p><h3>Run කරන්න කලින් හිතන්න</h3><p>12x සහ 12 සඳහා parser එක එකම උත්තරය දෙයිද?</p><details><summary>lab3.cpp · සම්පූර්ණ program එක</summary><pre>#include &lt;algorithm&gt;
+#include &lt;cassert&gt;
+#include &lt;charconv&gt;
+#include &lt;chrono&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;memory&gt;
+#include &lt;mutex&gt;
+#include &lt;optional&gt;
+#include &lt;set&gt;
+#include &lt;string_view&gt;
+#include &lt;system_error&gt;
+#include &lt;thread&gt;
+#include &lt;unordered_set&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+std::optional&lt;int&gt; quantity(std::string_view s) {
+    if (s.empty()) return std::nullopt;
+    int value{};
+    auto end = s.data() + s.size();
+    auto [pos, err] = std::from_chars(s.data(), end, value);
+    if (err != std::errc{} || pos != end || value &lt; 1 || value &gt; 10000)
+        return std::nullopt;
+    return value;
+}
+int main() {
+    assert(!quantity("12x") &amp;&amp; !quantity("10001") &amp;&amp; !quantity(""));
+    std::cout &lt;&lt; quantity("12").value() &lt;&lt; '\n';
+}</pre></details><pre>clang++ -std=c++17 -Wall -Wextra -pedantic -pthread lab3.cpp -o lab
+./lab</pre><details><summary>ප්‍රතිඵලය සහ හේතුව</summary><pre>12</pre><p>12x හි prefix එක parse වුණත් pos අවසානයට ඇවිත් නැහැ. string_view එක input bytes අයිති කරගන්නේ නැහැ. මේ function එක view එක call එකෙන් පසුව තබාගන්නේ නැති නිසා temporary input එකක් එක්කත් call එක ඇතුළත lifetime ප්‍රමාණවත්.</p></details><p class="lab"><b>ඔයා ලියන code එක</b><br>0, -1, 10000, විශාල digits 30ක් සහ leading space එකක් සඳහා tests ලියන්න. Invalid හේතුවත් callerට ඕන නම් enum error type එකක් සැලසුම් කරන්න.</p><p><b>Project එකට යොදන්න</b><br>Trade Tape parser එකේ quantity token එක මේ function එකට යවන්න. වැරදි record එකක් totals update කිරීමට කලින් reject විය යුතුයි.</p><label><input type="checkbox"> වෙනස් කළ version එක run කර පැහැදිලි කරන්න පුළුවන්</label></section><section id="lab3"><small>ADVANCED LAB 4 / 6</small><h2>Aggregation, invariants සහ integer arithmetic</h2><p>State එක වෙනස් කළත් හැම accepted event එකකට පසු සත්‍ය විය යුතු කොන්දේසිය invariant එකක්. මෙහි volume = සියලු accepted quantities වල එකතුව. Value = Σ(price × qty). Averages දෙක එකතු කර දෙකට බෙදීමෙන් වෙනස් sizes ඇති batches වැරදි ලෙස බර කෙරෙනවා.</p><h3>Run කරන්න කලින් හිතන්න</h3><p>පළමු batch එකේ average 100, දෙවැන්නේ 130 නම් එකතුවේ average 115 ද?</p><details><summary>lab4.cpp · සම්පූර්ණ program එක</summary><pre>#include &lt;algorithm&gt;
+#include &lt;cassert&gt;
+#include &lt;charconv&gt;
+#include &lt;chrono&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;memory&gt;
+#include &lt;mutex&gt;
+#include &lt;optional&gt;
+#include &lt;set&gt;
+#include &lt;string_view&gt;
+#include &lt;system_error&gt;
+#include &lt;thread&gt;
+#include &lt;unordered_set&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+struct Stats { long long qty{}, cents{}; };
+Stats merge(Stats a, Stats b) {
+    return {a.qty + b.qty, a.cents + b.cents};
+}
+int main() {
+    Stats a{2, 200}, b{1, 130}, c{1, 101};
+    auto both = merge(a,b);
+    assert(merge(both,c).cents == merge(a,merge(b,c)).cents);
+    std::cout &lt;&lt; both.cents / both.qty &lt;&lt; '\n';
+}</pre></details><pre>clang++ -std=c++17 -Wall -Wextra -pedantic -pthread lab4.cpp -o lab
+./lab</pre><details><summary>ප්‍රතිඵලය සහ හේතුව</summary><pre>110</pre><p>Partial summaries එකතු කර අවසානයේ බෙදීමෙන් rounding එක එකවරයි වෙන්නේ. හිස් summary එකක qty=0 නිසා division කිරීමට පෙර check කරන්න. මුල් project එකේ 100000 × 1000000 × 10000 = 10¹⁵ නිසා සීමා තුළ 64-bit sum එක ගැළපෙනවා.</p></details><p class="lab"><b>ඔයා ලියන code එක</b><br>Merge කිරීමේ associativity එක qty සහ cents දෙකටම test කරන්න. එකම events දෙවතාවක් batches දෙකක තිබුණොත් invariant එක බිඳෙන උදාහරණයක් ලියන්න.</p><p><b>Project එකට යොදන්න</b><br>Parallel batches merge කරන්න කලින් global duplicate policy එක අවශ්‍යයි. Reference implementation එකේ ID එක symbol අනුව වෙනම unique වන්නේ නැහැ.</p><label><input type="checkbox"> වෙනස් කළ version එක run කර පැහැදිලි කරන්න පුළුවන්</label></section><section id="lab4"><small>ADVANCED LAB 5 / 6</small><h2>Concurrency සහ atomic operation එකේ සීමාව</h2><p>Threads දෙකක් shared state එකක් වෙනස් කරනකොට check සහ update වෙන වෙනම lock කළොත් දෙකම කලින් ID එක දැකලා නැහැ කියලා තීරණය කරන්න පුළුවන්. Mutex එක යටතේ මුළු check-and-apply operation එකම තැබීමෙන් එක් thread එකක update එක අනෙකට පෙනෙන්නේ සම්පූර්ණ operation එකක් ලෙසයි.</p><h3>Run කරන්න කලින් හිතන්න</h3><p>Threads දෙකම එකම ID එක දුන්නොත් volume කීයද?</p><details><summary>lab5.cpp · සම්පූර්ණ program එක</summary><pre>#include &lt;algorithm&gt;
+#include &lt;cassert&gt;
+#include &lt;charconv&gt;
+#include &lt;chrono&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;memory&gt;
+#include &lt;mutex&gt;
+#include &lt;optional&gt;
+#include &lt;set&gt;
+#include &lt;string_view&gt;
+#include &lt;system_error&gt;
+#include &lt;thread&gt;
+#include &lt;unordered_set&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+class Ledger {
+    std::mutex mutex;
+    std::set&lt;int&gt; ids;
+    int volume = 0;
+public:
+    void add(int id, int qty) {
+        std::lock_guard&lt;std::mutex&gt; guard(mutex);
+        if (ids.insert(id).second) volume += qty;
+    }
+    int read() {
+        std::lock_guard&lt;std::mutex&gt; guard(mutex);
+        return volume;
+    }
+};
+int main() {
+    Ledger ledger;
+    auto send = [&amp;ledger]{ ledger.add(7, 4); };
+    std::thread a(send), b(send);
+    a.join();
+    b.join();
+    std::cout &lt;&lt; ledger.read() &lt;&lt; '\n';
+}</pre></details><pre>clang++ -std=c++17 -Wall -Wextra -pedantic -pthread lab5.cpp -o lab
+./lab</pre><details><summary>ප්‍රතිඵලය සහ හේතුව</summary><pre>4</pre><p>lock_guard destructor එක scope අවසානයේ mutex නිදහස් කරනවා. join දෙකෙන් පසුව workers දෙකම අවසන්. Counter එක පමණක් atomic කළත් set එක සහ counter එක අතර invariant එක ආරක්ෂා වෙන්නේ නැහැ.</p></details><p class="lab"><b>ඔයා ලියන code එක</b><br>වෙනස් IDs දෙකකට quantities 4 සහ 6 දී result 10 බව assert කරන්න. Threads දහයකින් එකම ID එක යවන්න. එකවර run වුණු update කීයක් පිළිගත්තාද කියා වෙනම count එකක් එක් කරන්න.</p><p><b>Project එකට යොදන්න</b><br>මෙය in-memory concurrency සඳහායි. Process restart එකකදී dedup තබාගැනීමට persistent transaction එකක් ඕනෑ.</p><label><input type="checkbox"> වෙනස් කළ version එක run කර පැහැදිලි කරන්න පුළුවන්</label></section><section id="lab5"><small>ADVANCED LAB 6 / 6</small><h2>Throughput මැනීම සහ benchmark design</h2><p>Complexity එකෙන් input size එකත් සමඟ වැඩ ප්‍රමාණය වෙනස් වන ආකාරය කියනවා. Throughput එකෙන් නිශ්චිත machine එකක නිශ්චිත workload එකකට තත්පරයකට කරන වැඩ ප්‍රමාණය කියනවා. steady_clock එක elapsed time මැනීමට යොදා ගන්න.</p><h3>Run කරන්න කලින් හිතන්න</h3><p>100000 events අතර unique IDs 10000ක් නම් set size එක කීයද?</p><details><summary>lab6.cpp · සම්පූර්ණ program එක</summary><pre>#include &lt;algorithm&gt;
+#include &lt;cassert&gt;
+#include &lt;charconv&gt;
+#include &lt;chrono&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;memory&gt;
+#include &lt;mutex&gt;
+#include &lt;optional&gt;
+#include &lt;set&gt;
+#include &lt;string_view&gt;
+#include &lt;system_error&gt;
+#include &lt;thread&gt;
+#include &lt;unordered_set&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::unordered_set&lt;int&gt; ids;
+    auto start = std::chrono::steady_clock::now();
+    for (int n = 0; n &lt; 100000; ++n) ids.insert(n % 10000);
+    auto seconds = std::chrono::duration&lt;double&gt;(
+        std::chrono::steady_clock::now() - start).count();
+    std::cout &lt;&lt; ids.size() &lt;&lt; " unique; " &lt;&lt; 100000 / seconds &lt;&lt; " events/s\n";
+}</pre></details><pre>clang++ -std=c++17 -Wall -Wextra -pedantic -pthread lab6.cpp -o lab
+./lab</pre><details><summary>ප්‍රතිඵලය සහ හේතුව</summary><pre>10000 unique; … events/s</pre><p>Wall time එක hardware, compiler flags සහ වෙනත් processes මත වෙනස් වෙනවා. මෙහි timer එක තුළ තියෙන්නේ ID generation සහ insertion විතරයි. මෙය full backend throughput ලෙස වාර්තා කළොත් වැරදියි.</p></details><p class="lab"><b>ඔයා ලියන code එක</b><br>-O2 එක්කර set හා unordered_set දෙකම එකම input එකෙන් වාර 7ක් run කරන්න. Median එක, compiler version, CPU, unique ratio සටහන් කරන්න. සියලු IDs unique කළ විට මැනීම නැවත කරන්න.</p><p><b>Project එකට යොදන්න</b><br>Hash set එකේ lookup සාමාන්‍යයෙන් O(1), worst case O(n). Deterministic report order සඳහා keys sort කිරීමේ වියදමත් end-to-end benchmark එකක මැනිය යුතුයි.</p><label><input type="checkbox"> වෙනස් කළ version එක run කර පැහැදිලි කරන්න පුළුවන්</label></section><section id="cap"><small>FINAL ENGINEERING SPRINT</small><h2>Trade Tape v2 • restart එකකින් පසුවත් නිවැරදි report එකක්</h2><p>Analyst කෙනෙක් ඊයේ import කළ file එක අද ආපහු import කරනවා. එකම trade එක නැවත ගණන් නොගෙන අලුත් trades විතරක් එක්වෙන්න ඕනෑ. මේ sprint එකේ deliverable එක තමයි disk එකේ දත්ත තබන executable එක, regression suite එක සහ design note එක.</p><h3>1. Contract එක වෙනස් කරන්න</h3><p>ID සහ අනෙක් fields ඔක්කොම සමාන replay එකකට DUPLICATE දෙන්න. එකම ID එකට වෙන මිලක් හෝ quantity එකක් එනවා නම් CONFLICT දෙන්න. මුල් version එකේ මේ දෙකම DUPLICATE නිසා, පළමුව අලුත් rule එකට fail වෙන test එකක් ලියන්න.</p><h3>2. Modules වෙන් කරන්න</h3><pre>src/trade.hpp       Trade value type + parse declaration
+src/parser.cpp      text → validated Trade
+src/store.cpp       record, classify replay, query totals
+src/main.cpp        stdin, status, report, exit code
+tests/              parser tests + file-backed replay fixtures</pre><p>Parser ට database එක අවශ්‍ය නැහැ. Store එකට stdin අවශ්‍ය නැහැ. ඒ නිසා parser එක text එකකින් සහ store එක temporary database එකකින් වෙන වෙනම test කරන්න පුළුවන්.</p><h3>3. Persistence lab</h3><p>Mac Terminal එකේ sqlite3 trades.db විවෘත කර පහත statements ධාවනය කරන්න. CLI එකෙන් .quit දී නැවත එම file එක විවෘත කර SELECT එක නැවත run කරන්න.</p><pre>CREATE TABLE IF NOT EXISTS trades (
+  id TEXT PRIMARY KEY NOT NULL, symbol TEXT NOT NULL,
+  price INTEGER NOT NULL CHECK(price BETWEEN 1 AND 1000000),
+  qty INTEGER NOT NULL CHECK(qty BETWEEN 1 AND 10000)
+);
+INSERT INTO trades VALUES ('t1','ABC',100,2);
+SELECT symbol, SUM(qty), SUM(price*qty)/SUM(qty)
+FROM trades GROUP BY symbol ORDER BY symbol;</pre><p>Expected row එක ABC|2|100. නැවත INSERT කළොත් primary-key constraint එක fail වෙනවා. C++ එකට සම්බන්ධ කරන විට sqlite3.h include කර -lsqlite3 සමඟ link කරන්න. Input fields SQL string එකට එකතු කිරීම වෙනුවට prepared statement එකට bind කරන්න. BEGIN IMMEDIATE තුළ existing ID සොයා payload compare කර, අලුත් ID එකක් නම් මුල් project එකේ event limit එක enforce කර insert කරන්න. Commit සාර්ථක වූ පසුව OK print කරන්න. Failure එකකදී rollback කරන්න. Totals query එක accepted rows වලින්ම ගන්න නිසා දෙවැනි summary table එකක් sync කරන්න අවශ්‍ය නැහැ.</p><h3>4. Acceptance run</h3><pre>Run A    t1 ABC 100 2   → OK
+Restart  t1 ABC 100 2   → DUPLICATE
+         t1 ABC 150 2   → CONFLICT
+         t2 ABC 130 1   → OK
+Report                  → ABC 3 110</pre><p>අමතර test එකකට commit කිරීමට කලින් rollback කර process එක නැවත අරඹන්න. ඒ ID එක නැවත යැවූ විට OK සහ එක row එකක් ලැබිය යුතුයි. CLI එකෙන් error messages stderr වෙත, machine-readable report stdout වෙත යවන්න.</p><h3>5. Review සහ CV evidence</h3><p>Pull request එකට v1 සහ v2 output දෙක, clean build command, test log සහ ඔයා මැනපු benchmark table එක දාන්න. “Why is a mutex insufficient after restart?” හා “How did you test rollback?” යන ප්‍රශ්න දෙකට විනාඩිය බැගින් පිළිතුරු දෙන්න. Sprint එක කරලා tests pass වුණාම CV එකට මෙහෙම ලියන්න පුළුවන්.</p><blockquote>Extended a C++17 trade replay engine with SQLite persistence and regression tests for duplicate events, conflicting payloads and process restarts.</blockquote></section>
+<section id="assessment"><h2>Recruitment stages පහට practice</h2><p>මේවා ඔයා දුන් stages අනුව හදපු practice exercises. පහත කාල සීමා ස්වයං පුහුණුව සඳහායි.</p><article><b>1 · Application + résumé</b><br>Degree title සහ expected completion month හරියට ලියන්න. Repo link එක private browser window එකකින් open කර demo instructions කියවන්න පුළුවන්ද බලන්න.</article><article><b>2 · Technical and coding</b><br>විනාඩි 25කින් පළමු repeated ID එක සොයන function එකක් ලියන්න. [a,b,c,b,a] → b. [] → no result. <details><summary>විසඳුම පරීක්ෂා කරන්න</summary>වමේ සිට දකුණට iterate කර set එකට insert කරන්න. insert result එක false වන පළමු ID එක return කරන්න. Ordered set භාවිත කළොත් worst-case O(n log n) time සහ O(n) space. අමතර drill එකට sorted prices list එකේ target එකකට සමාන හෝ වැඩි පළමු මිල binary search කර O(log n) කාලයෙන් සොයන්න.</details></article><article><b>3 · Immersive online assessment</b><br>Release එකට පැයකට කලින් duplicate bug එකක් හමු වුණා කියලා හිතන්න. කවුද දැනුවත් කරන්නේ? කුමන සාධකය බෙදාගන්නේද? පිළිතුරට failing input, customer impact, teammate සමඟ fix එක review කිරීම සහ නැවත release තීරණය ඇතුළත් කරන්න.</article><article><b>4 · Strength-based video interview</b><br>“What do you enjoy about debugging?” ප්‍රශ්නයට තත්පර 60ක පිළිතුරක් record කරන්න. SLT-MOBITEL internship එකේ ඇත්තටම දැකපු symptom එකක්, ඔයා පරීක්ෂා කළ දෙයක් සහ හොයාගත් දේ කියන්න. “Why LSEG Markets?” සඳහා trade replay project එකෙන් ඔයා උනන්දු වුණු data-quality ගැටලුවක් විස්තර කරන්න.</article><article><b>5 · Half-day assessment centre</b><br>යාළුවෙක් සමඟ විනාඩි 15ක mock exercise එකක් කරන්න. Release එකකට replay correctness, faster reporting, dashboard අතරින් දෙකක් තෝරන්න. පළමුව priorities අහන්න, එකඟ නොවෙන අදහසක් සාරාංශ කරන්න, අවසානයේ team තීරණය සහ trade-off එක කියන්න. සැබෑ exercises ගැන invite එක බලන්න.</article></section><section id="cv"><h2>CV එකේ Projects යටතට</h2><p>ඔයාම implement කර test කරලා explain කරන්න පුළුවන් features පමණක් තෝරන්න. පහත copy එක භාවිත කරන්න පුළුවන් වෙන්නේ ඒ වැඩ අවසන් කළාට පස්සේ.</p><h3>Trade Tape | C++17, STL, Git</h3><ul><li>Built a C++17 command-line backend that validates synthetic trade events, detects duplicate IDs and calculates per-symbol volume and volume-weighted average price.</li><li>Created replay fixtures and compared executable output against expected results to verify duplicate handling, invalid input and deterministic reporting.</li></ul><p>Title එක ළඟින් ඔයාගේ GitHub repository link එක දාන්න. Experience යටතේ <b>Embedded Systems &amp; IoT Intern — SLT‑MOBITEL</b> වෙනම තබන්න. ඔයා කළ ඇත්ත task එකක් “Implemented [specific change] and verified it using [test or observation]” රටාවට ලියන්න. Interview එකට repo එක විවෘත කර ID check එක summary update එකට කලින් තියෙන්නේ ඇයි කියලා පැහැදිලි කරන්න.</p></section></main><script>const boxes=[...document.querySelectorAll('input')];function update(){let n=boxes.filter(x=>x.checked).length;document.querySelector('progress').value=n;document.querySelector('output').textContent=n+' / 14'}boxes.forEach((b,i)=>{try{b.checked=localStorage.getItem('trade-tape-w'+i)==='1'}catch{}b.onchange=()=>{try{localStorage.setItem('trade-tape-w'+i,b.checked?'1':'0')}catch{}update()}});update()</script><div style="position:fixed;bottom:10px;left:9px;z-index:2147483647;background:#152442;border-radius:25px;padding:9px;box-shadow:0 2px 9px #0003"><a style="color:white;font:600 14px Arial;text-decoration:none;padding:7px" href="../index.html">All guides</a><a style="color:white;font:600 14px Arial;text-decoration:none;padding:7px" href="../roadmap.html">Roadmap</a></div></body>

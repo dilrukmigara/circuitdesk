@@ -1,0 +1,151 @@
+<!doctype html><html lang="si"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Embedded Java &amp; Kotlin · Sinhala Lab</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f1e9;color:#263534;font:16px/1.85 Inter,system-ui,sans-serif}header{background:#153936;color:#fff;padding:clamp(24px,6vw,78px);border-bottom:6px solid #eab360}header small{color:#f4ca8b;font-weight:bold}h1{font-size:clamp(38px,6vw,80px);line-height:1.05;letter-spacing:-.055em;margin:14px 0}main{max-width:1220px;margin:26px auto;padding:0 18px;display:grid;grid-template-columns:236px minmax(0,1fr);gap:26px}nav{position:sticky;top:10px;align-self:start;max-height:95vh;overflow:auto}nav a{display:block;padding:6px;text-decoration:none;font-size:14px}section{background:white;border:1px solid #d2dbd4;border-radius:14px;padding:clamp(18px,3.4vw,42px);margin-bottom:19px}h2{margin-top:0;line-height:1.5}pre{background:#173a36;color:#e1f3e3;padding:15px;overflow:auto;border-radius:8px;font:14px/1.6 monospace}td,th{padding:8px;border-bottom:1px solid #d5dfd9;text-align:left;vertical-align:top}a{color:#225e50}button,.btn{background:#245b51;color:white;padding:8px 13px;border:0;border-radius:8px;display:inline-block;font:inherit;cursor:pointer}.bench{padding:16px;background:#eaf2e9;border-radius:10px}input[type=number]{width:6em;font:inherit}summary,.done{cursor:pointer}details,.done{display:block;border-top:1px solid #d7dfd8;padding:10px 0}progress{accent-color:#edbc79}@media(max-width:750px){main{display:block}nav{position:static;max-height:160px;margin-bottom:18px}td,th{padding:4px;font-size:14px}}</style><header><small>EMBEDDED LINUX • සිංහල ප්‍රායෝගික වැඩපොත</small><h1>Java &amp; Kotlin</h1><p>Sensor reading එකක් එකතු කරලා, තහවුරු කරලා, වාර්තාවකට ගෙනයමු.</p><progress id="bar"></progress> <span id="score"></span></header><main><nav><a href="#s0">01　මුලින් තේරුම් ගමු · කුමන code එක කුමන device එකේද?</a><a href="#s1">02　Mac එක සූදානම් කිරීම</a><a href="#s2">03　Java මුල සිට · method එකකට sensor value එකක් දෙමු</a><a href="#s3">04　Project 1 · Java gateway සහ CSV recorder</a><a href="#s4">05　Kotlin · null safety, data classes සහ Java interop</a><a href="#s5">06　Project 2 · Kotlin report සහ automated tests</a><a href="#s6">07　Project 3 · Physical light telemetry gateway</a><a href="#s7">08　Embedded Linux deployment සහ timing</a><a href="#s8">09　Fault tests, debug සහ portfolio</a></nav><div><section id="s0"><h2>මුලින් තේරුම් ගමු · කුමන code එක කුමන device එකේද?</h2><p>පන්තියේ ආලෝකය අඩු වෙන වෙලාව සොයාගන්න device එකක් හදමු. පෙට්ටිය ඇතුළේ ESP32 එක voltage මනිනවා. ළඟ තියෙන Mac හෝ Raspberry Pi එක මිනුම් එකතු කරනවා. Kotlin program එක මිනුම් පේළි කියවලා කාමරය DARK හෝ BRIGHT කියලා තීරණය කරනවා. මේ කොටස් වෙන් කිරීමෙන් sensor එක ලැබෙන්න කලින් software දෙකම පුහුණු වෙන්න පුළුවන්.</p><table><tr><th>ස්ථානය</th><th>මෙහි භාෂාව සහ වගකීම</th></tr><tr><td>Classic ESP32 MCU</td><td>Arduino C++ මගින් ADC හා Wi-Fi endpoint. සාමාන්‍ය desktop JVM එකක් මේ MCU එකට flash කරන්නේ නැහැ. Java-on-MCU සඳහා chip එකට ගැළපෙන වෙනම embedded VM/toolchain අවශ්‍යයි.</td></tr><tr><td>Mac M4 / Linux SBC</td><td>Java සහ Kotlin/JVM දෙකම bytecode බවට compile වෙනවා. JVM එක device OS හා CPU සඳහා port කර තිබිය යුතුයි. Gateway එකට files, networking සහ threads මෙතැනින් ලැබෙනවා.</td></tr><tr><td>Android</td><td>Kotlin වලින් BLE හෝ Wi-Fi service app එකක් කළ හැකි වෙනත් මාර්ගයක්. මේ project එක terminal application එකක් නිසා මුල් දවසේ Android Studio, emulator හෝ Ubuntu VM සවි කරන්න අවශ්‍ය නැහැ.</td></tr></table><p>යෝජිත සැලැස්ම සති හතරයි. පළමු සතියේ Java සහ file I/O, දෙවැනි සතියේ Kotlin සහ state machine, තුන්වැනි සතියේ ESP32 network link, හතරවැනි සතියේ Linux deployment, fault tests සහ portfolio demo එක.</p><label class="done"><input type="checkbox" value="0"> මේ පාඩම පුහුණු වුණා</label></section><section id="s1"><h2>Mac එක සූදානම් කිරීම</h2><p>Terminal අරින්න. මුලින් පහළ අනුව installers කලින් සිට තිබේද බලන්න. JDK එකට compiler සහ runtime දෙකම ඇතුළත්. Kotlin compiler එක වෙනම tool එකක්. මේ පාඩමේ target එක JVM 17.</p><pre>java -version
+javac -version
+kotlinc -version
+/usr/libexec/java_home -V</pre><p>JDK නැත්නම් Adoptium වෙතින් Temurin JDK 17, macOS, aarch64 package එක තෝරා install කරන්න. JDK 21 සහිත full installation එකකින්ද --release 17 build කළ හැකියි. Kotlin compiler එක නැත්නම් Homebrew තිබේ නම් <code>brew install kotlin</code>. එසේ නැත්නම් නිල Kotlin command-line පිටුවෙන් compiler ZIP එක extract කර එහි bin folder එක PATH එකට එක් කරන්න. Terminal එක නැවත විවෘත කර ඉහළ checks නැවත කරන්න.</p><p><a class="btn" href="data:application/zip;base64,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" download="Embedded_JVM_Labs.zip">↓ Project source බාගන්න</a></p><p>ZIP එක double-click කර extract කරන්න. Terminal එකේ <code>cd </code> ටයිප් කර space එකක් දී extract කළ <b>embedded-jvm</b> folder එක drag කර Return ඔබන්න. <code>ls</code> දුන්නාම Gateway.java, Report.kt සහ node folder එක පෙනෙන්න ඕනෑ.</p><label class="done"><input type="checkbox" value="1"> මේ පාඩම පුහුණු වුණා</label></section><section id="s2"><h2>Java මුල සිට · method එකකට sensor value එකක් දෙමු</h2><p>Java වල class එක code සංවිධානය කරන type එකක්. public static main කියන්නේ program එක පටන් ගන්න entry point එක. static method එකක් object එකක් හදන්නේ නැතුව call කරන්න පුළුවන්. int ගණනයකට, boolean තීරණයකට, String text වලට භාවිතා කරනවා. Array එකේ අගයන් එකින් එක ගන්න loop එකක් යොදමු.</p><p>Text editor එකේ පහළ code එක <code>First.java</code> ලෙස save කරන්න. Public class නම සහ filename එකේ capital letters පවා ගැළපෙන්න ඕනෑ.</p><pre>public class First {
+    static boolean dark(int raw) { return raw &lt;= 1200; }
+    public static void main(String[] args) {
+        int[] readings = {1199, 1200, 1201};
+        for (int value : readings)
+            System.out.println(value + &quot; &quot; + dark(value));
+    }
+}</pre><pre>javac First.java
+java First</pre><details><summary>1200 දුන්නොත්?</summary><p>1199 true, 1200 true, 1201 false. <= වෙනුවට < දාන්න. මාරු වන්නේ මැද ප්‍රතිඵලය. Boundary test එකක් තියෙන්න ඕනෑ ඇයි කියලා එයින් පෙනෙනවා.</p></details><p>ඊළඟ project එකේ decode method එක text → integer conversion එක කරනවා. “oops” parse කරන්න බැරි නිසා exception එකක් ලැබෙනවා. 4096 integer එකක් වුණත් 12-bit ADC contract එකෙන් පිටත නිසා අපිම reject කරනවා. Syntax, type සහ domain validation තුන වෙන වෙනම හඳුනාගන්න.</p><label class="done"><input type="checkbox" value="2"> මේ පාඩම පුහුණු වුණා</label></section><section id="s3"><h2>Project 1 · Java gateway සහ CSV recorder</h2><details><summary>Gateway.java · සම්පූර්ණ source එක</summary><pre>import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.time.Instant;
+
+public class Gateway {
+    public static int decode(String text) {
+        int value = Integer.parseInt(text.trim());
+        if (value &lt; 0 || value &gt; 4095)
+            throw new IllegalArgumentException(&quot;ADC out of range&quot;);
+        return value;
+    }
+    static int fetch(String endpoint) throws IOException {
+        var connection = (HttpURLConnection) URI.create(endpoint).toURL().openConnection();
+        connection.setConnectTimeout(1500);
+        connection.setReadTimeout(1500);
+        try {
+            if (connection.getResponseCode() != 200) throw new IOException(&quot;HTTP failure&quot;);
+            try (var input = connection.getInputStream()) {
+                byte[] bytes = input.readNBytes(33);
+                if (bytes.length &gt; 32) throw new IOException(&quot;Payload too large&quot;);
+                return decode(new String(bytes, StandardCharsets.US_ASCII));
+            }
+        } finally {
+            connection.disconnect();
+        }
+    }
+    public static void main(String[] args) throws Exception {
+        if (args.length != 2) {
+            System.err.println(&quot;Usage: Gateway simulate|http://device/raw new-file.csv&quot;);
+            System.exit(2);
+        }
+        int[] demo = {800, 1600, 2400, 2000, 1200, 1100};
+        try (var log = Files.newBufferedWriter(Path.of(args[1]), StandardCharsets.UTF_8,
+                                               StandardOpenOption.CREATE_NEW)) {
+            log.write(&quot;utc,sequence,adc\n&quot;);
+            for (int i = 0; i &lt; demo.length; i++) {
+                int value;
+                try {
+                    value = args[0].equals(&quot;simulate&quot;) ? demo[i] : fetch(args[0]);
+                } catch (IllegalArgumentException | IOException ex) {
+                    System.err.println(&quot;Rejected sample &quot; + i + &quot;: &quot; + ex.getMessage());
+                    Thread.sleep(500);
+                    continue;
+                }
+                String row = Instant.now() + &quot;,&quot; + i + &quot;,&quot; + value;
+                log.write(row);
+                log.newLine();
+                log.flush();
+                System.out.println(row);
+                Thread.sleep(500);
+            }
+        }
+    }
+}</pre></details><pre>mkdir -p build
+javac --release 17 -d build Gateway.java
+java -cp build Gateway simulate demo.csv
+cat demo.csv</pre><p>mkdir build output folder එක හදනවා. -d මඟින් .class file එක එතැනට ලියනවා. -cp build කියන්නේ JVM එකට Gateway class එක සොයන්න දෙන තැන. simulate සහ demo.csv යනු main එකට ලැබෙන arguments දෙක. තත්පර තුනක පමණ කාලයක readings හයක් ලැබෙනවා. Header එකට පසු sequence 0 සිට 5 දක්වා. UTC timestamp එක Mac එකේ ලබාගත් වේලාවයි.</p><p>Gateway එක HTTP සහ simulator inputs දෙකම එකම CSV schema එකකට හරවනවා. try-with-resources නිසා writer සහ network stream එක scope එකෙන් එළියට යද්දී වැහෙනවා. flush එක userspace buffer එකෙන් දත්ත ඉදිරියට යවනවා. Power loss එකකට durable storage guarantee එකක් වෙනම design කරන්න. CREATE_NEW නිසා එකම filename එකෙන් නැවත run කළොත් පැරණි log එක ආරක්ෂා වෙනවා. ඊළඟ run එකට demo2.csv දෙන්න.</p><p><b>ඔයාගේ වැඩය.</b> demo array එකේ 1600 වෙනුවට 1700 දාන්න. ෆයිල් එක save කර rebuild කරන්න. Demo දෙකේ sequence 1 සසඳන්න. සෑම network request එකකට පසුව sleep කරන නිසා sample period එකට request latency එකත් එකතු වෙනවා. Log timestamps දෙකක වෙනසෙන් ඒක මනින්න.</p><label class="done"><input type="checkbox" value="3"> මේ පාඩම පුහුණු වුණා</label></section><section id="s4"><h2>Kotlin · null safety, data classes සහ Java interop</h2><p>Java final local variable එකකට සමාන අදහසක් Kotlin <code>val</code> යොදා ප්‍රකාශ කරනවා. වෙනස් වන state එකකට <code>var</code>. <code>Int?</code> කියන්නේ integer එකක් හෝ null. <code>toIntOrNull()</code> මගින් malformed input එකක් process crash නොකර හඳුනාගන්න පුළුවන්. <code>?: return null</code> කියන්නේ වම් expression එක null නම් ඒ පේළිය ප්‍රතික්ෂේප කරන්න. <code>data class</code> එකක values අනුව equality ලැබෙන නිසා parser test ලියන්න පහසුයි.</p><pre>data class Sample(val seq: Int, val raw: Int)
+val number: Int? = &quot;bad&quot;.toIntOrNull()
+val sample = Sample(3, 2000)</pre><p><code>Gateway.decode(fields[2])</code> යනු කලින් compile කළ Java method එක Kotlin වලින් කෙළින්ම කැඳවීමක්. Valid range එක වෙනස් කළොත් Java validation එක එක තැනකින් නඩත්තු කළ හැකියි. <code>when</code> එක මුලින්ම සත්‍ය වන rule එකේ result ලබාදෙනවා. 1200 හෝ පහළ DARK, 2300 හෝ ඉහළ BRIGHT. අතරමැදදී පෙර state එක රැකෙනවා. Boot වූ විට අතරමැද පළමු sample එකක් ආවොත් UNKNOWN.</p><div class="bench"><h3>State machine එක අත්හදා බලන්න</h3><label>ADC <input id="raw" type="number" min="0" max="4095" value="1600"></label> <button id="apply">Sample එක යවන්න</button> <button id="reset">Reset</button><p id="result" aria-live="polite"></p></div><details><summary>800 → 1600 → 2400 → 2000 input ආවොත්?</summary><p>DARK → DARK → BRIGHT → BRIGHT. 2000 එක threshold දෙක අතර වුණත් history එකෙන් ප්‍රතිඵලය තීරණය වෙනවා.</p></details><label class="done"><input type="checkbox" value="4"> මේ පාඩම පුහුණු වුණා</label></section><section id="s5"><h2>Project 2 · Kotlin report සහ automated tests</h2><details><summary>Report.kt · සම්පූර්ණ source එක</summary><pre>import java.io.File
+
+enum class Light { UNKNOWN, DARK, BRIGHT }
+data class Sample(val seq: Int, val raw: Int)
+
+fun parse(line: String): Sample? {
+    val fields = line.split(&#x27;,&#x27;)
+    if (fields.size != 3) return null
+    val seq = fields[1].toIntOrNull() ?: return null
+    if (seq &lt; 0) return null
+    val raw = try { Gateway.decode(fields[2]) }
+              catch (e: IllegalArgumentException) { return null }
+    return Sample(seq, raw)
+}
+
+fun nextState(previous: Light, raw: Int): Light = when {
+    raw &lt;= 1200 -&gt; Light.DARK
+    raw &gt;= 2300 -&gt; Light.BRIGHT
+    else -&gt; previous
+}
+
+fun main(args: Array&lt;String&gt;) {
+    if (args.singleOrNull() == &quot;--test&quot;) {
+        check(nextState(Light.UNKNOWN, 1600) == Light.UNKNOWN)
+        check(nextState(Light.BRIGHT, 1200) == Light.DARK)
+        check(nextState(Light.DARK, 2300) == Light.BRIGHT)
+        check(nextState(Light.BRIGHT, 2000) == Light.BRIGHT)
+        check(parse(&quot;demo,0,4096&quot;) == null)
+        check(parse(&quot;demo,1,800&quot;) == Sample(1, 800))
+        println(&quot;PASS&quot;)
+        return
+    }
+    require(args.size == 1) { &quot;Provide a CSV path or --test&quot; }
+    var state = Light.UNKNOWN
+    var valid = 0
+    var rejected = 0
+    File(args[0]).useLines { lines -&gt;
+        val rows = lines.iterator()
+        require(rows.hasNext() &amp;&amp; rows.next() == &quot;utc,sequence,adc&quot;) { &quot;Wrong header&quot; }
+        for (line in rows) {
+            val sample = parse(line)
+            if (sample == null) { rejected++; continue }
+            state = nextState(state, sample.raw)
+            println(&quot;${sample.seq} ${sample.raw} $state&quot;)
+            valid++
+        }
+    }
+    println(&quot;valid=$valid rejected=$rejected final=$state&quot;)
+}</pre></details><pre>kotlinc Report.kt -classpath build -jvm-target 17 -include-runtime -d report.jar
+java -cp report.jar:build ReportKt --test
+java -cp report.jar:build ReportKt demo.csv</pre><p>Report.kt හි top-level main JVM එකෙන් කැඳවීමට ReportKt නම යොදනවා. Kotlin runtime එක JAR එකට ඇතුළත් කළත් Java Gateway.class තවම build folder එකේ. ඒ නිසා classpath එකේ දෙකම තියෙන්න ඕනෑ. Mac සහ Linux වල separator එක colon. Expected test output <code>PASS</code>. Original demo සඳහා අවසාන පේළිය <code>valid=6 rejected=0 final=DARK</code>.</p><p><b>Malformed-data lab.</b> CSV පිටපතකට <code>demo,6,4096</code> හා <code>demo,7,abc</code> එක් කරන්න. Report එක නැවත run කළ විට rejected=2, valid=6. Demo parser එක timestamp එක opaque text ලෙස තබනවා. Advanced exercise එකට <code>Instant.parse</code> යොදා timestamp එකත් validate කරන්න. අලුත් test එකට සැබෑ ISO timestamp දෙන්න.</p><pre>cp demo.csv malformed.csv
+printf &quot;%s\n&quot; &quot;demo,6,4096&quot; &quot;demo,7,abc&quot; &gt;&gt; malformed.csv
+java -cp report.jar:build ReportKt malformed.csv</pre><label class="done"><input type="checkbox" value="5"> මේ පාඩම පුහුණු වුණා</label></section><section id="s6"><h2>Project 3 · Physical light telemetry gateway</h2><p><b>කොටස්.</b> Classic ESP32 DevKit, LDR, 10 kΩ resistor, breadboard, USB data cable සහ Mac. Power ඉවත් කර 3V3 → LDR → SENSE → 10 kΩ → GND ලෙස divider එක හදන්න. SENSE → GPIO34 (ADC1). ආලෝකය වැඩිවෙද්දී LDR resistance අඩුවෙන නිසා SENSE voltage ඉහළ යනවා. අපි record කරන්නේ 12-bit raw counts. Lux අගයක් ගැනීමට වෙනම calibration අවශ්‍යයි.</p><ol><li>Arduino IDE එකෙන් node/node.ino විවෘත කරන්න. ESP32 board package, classic ESP32 Dev Module සහ USB port එක තෝරලා upload කරන්න.</li><li>Serial Monitor 115200 දී ESP32 access point IP එක බලන්න. Mac Wi-Fi menu එකෙන් <b>Light-Bench</b> join කරන්න. Bench password එක <code>local-lab-42</code>. මේ local AP එකට internet අවශ්‍ය නැහැ.</li><li>Terminal එකෙන් පහළ GET request එක කරන්න. IP එක monitor එකෙන් ලැබුණු අගයට ගළපන්න. 0–4095 අතර integer එකක් එනවද බලන්න. LDR එක අතින් ආවරණය කර ආයෙත් බලන්න.</li><li>Java gateway එක live mode එකෙන් run කරන්න. Samples හය ගන්න අතරතුර sensor එකට ආලෝකය වෙනස් කරන්න. Kotlin report එකෙන් transitions බලන්න. Dark සහ bright values මැන threshold දෙක Report.kt හි වෙනස් කළොත් tests ද ඒ සීමාවලට යාවත්කාලීන කර rebuild කරන්න.</li></ol><pre>curl --max-time 3 http://192.168.4.1/raw
+java -cp build Gateway http://192.168.4.1/raw live.csv
+java -cp report.jar:build ReportKt live.csv</pre><details><summary>node/node.ino · සම්පූර්ණ source එක</summary><pre>#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+WebServer server(80);
+void setup() {
+  Serial.begin(115200);
+  analogReadResolution(12);
+  WiFi.mode(WIFI_AP);
+  if (!WiFi.softAP(&quot;Light-Bench&quot;, &quot;local-lab-42&quot;)) {
+    Serial.println(&quot;AP startup failed&quot;);
+    return;
+  }
+  Serial.println(WiFi.softAPIP());
+  server.on(&quot;/raw&quot;, HTTP_GET, []() {
+    server.send(200, &quot;text/plain&quot;, String(analogRead(34)));
+  });
+  server.begin();
+}
+void loop() { server.handleClient(); delay(1); }</pre></details><p>Firmware එක HTTP GET /raw request එකකට එක් ADC reading එකක් ලබාදෙනවා. Gateway එකට connect/read deadline 1.5 s බැගින් තියෙනවා. Network fail වුණොත් stderr එකේ ප්‍රතික්ෂේප කළ sequence එක පෙන්වනවා. Samples හයෙන් එකක් අසාර්ථක නම් CSV එකේ පේළි පහක් පමණක් තිබිය හැකියි. Report rejected count එක CSV තුළ ඇති වැරදි පේළි ගණන් කරනවා. Network losses හඳුනාගන්න gateway stderr සහ expected sequence 0–5 සසඳන්න.</p><label class="done"><input type="checkbox" value="6"> මේ පාඩම පුහුණු වුණා</label></section><section id="s7"><h2>Embedded Linux deployment සහ timing</h2><p>Raspberry Pi එකක් තියෙනවා නම් එහි Linux හා ගැළපෙන Java 17+ runtime එක සූදානම් කරන්න. Mac එකේ compile කළ bytecode Pi එකට මාරු කරන්න පුළුවන්. Java/native library එකක් පසුව එක් කළොත් ඒ library එක Pi CPU architecture එකට ගැළපෙන්න ඕනෑ. පහළ copy එකේ user සහ hostname ඔබේ Pi එකට ගළපන්න. Mac සහ Pi දෙකම එකම LAN එකේ සිටියදී copy කර, පසුව Pi එක Light-Bench network එකට join කරන්න. Monitor/keyboard හෝ Ethernet පාලන සම්බන්ධය තබාගත්තොත් Wi-Fi මාරුව පහසුයි.</p><pre>jar --create --file gateway.jar -C build .
+scp gateway.jar report.jar pi@raspberrypi.local:~/
+# Pi terminal
+java -version
+java -cp gateway.jar Gateway simulate pi-demo.csv
+java -cp report.jar:gateway.jar ReportKt pi-demo.csv
+java -cp gateway.jar Gateway http://192.168.4.1/raw pi-live.csv</pre><p><b>Memory.</b> Java heap එක garbage collector කළමනාකරණය කරනවා. දිගටම readings List එකකට append කළොත් reference තිබෙන නිසා GC එකෙන් ඒවා ඉවත් වෙන්නේ නැහැ. useLines එකෙන් CSV එක පේළියෙන් පේළිය කියවීමෙන් memory usage සීමා කරන්න පුළුවන්. <code>java -Xmx64m -cp report.jar:build ReportKt demo.csv</code> යොදා heap budget එකක් දී test කරන්න. Process එකේ සම්පූර්ණ memory එකට heap එකට අමතර දේත් තියෙනවා.</p><p><b>Concurrency.</b> මේ implementation එක එක් thread එකක නිසා request එකක් සෙමින් ගියොත් ඉදිරි sampling ප්‍රමාද වෙනවා. වැඩි data rate එකකට producer task සහ file-writer task අතර bounded queue එකක් සකස් කරන්න. Queue full වූ විට drop counter, blocking හෝ sampling rate අඩු කිරීම තෝරන්න. Kotlin coroutine එක suspend වීමෙන් thread එක වෙනත් වැඩකට ලබාදිය හැකියි. Blocking HTTP call එක coroutine එකක ලිව්වාම එය තවම thread එක අල්ලාගෙන සිටිනවා. µs pulse generation සහ motor timing ESP32 hardware timers මත තබන්න.</p><label class="done"><input type="checkbox" value="7"> මේ පාඩම පුහුණු වුණා</label></section><section id="s8"><h2>Fault tests, debug සහ portfolio</h2><table><tr><th>අත්හදා බැලීම</th><th>Expected result / සාක්ෂිය</th></tr><tr><td>Simulation, original files</td><td>CSV records 6ක්, final DARK. Commands සහ log සුරකින්න.</td></tr><tr><td>ADC −1, 4096, abc</td><td>ඒ rows reject කර කලින් valid state රකින්න.</td></tr><tr><td>AP disconnect කරන්න</td><td>Gateway timeout/error, missing sequence. Sensor dark වීම හා transport loss වෙන වෙනම වාර්තා කරන්න.</td></tr><tr><td>එකම output filename දෙවරක් දෙන්න</td><td>CREATE_NEW නිසා දෙවැනි run එක fail වී පළමු log එක සුරැකේ.</td></tr><tr><td>Cover / uncover trials 10ක්</td><td>Actual raw range, selected thresholds සහ correct decisions / 10 සටහන් කරන්න.</td></tr></table><p><b>Common errors.</b> “Unresolved reference Gateway” නම් Java compile කළාද සහ kotlinc -classpath build තිබේද බලන්න. “NoClassDefFoundError: Gateway” නම් run classpath එකේ build හෝ gateway.jar එක අඩුයි. “UnsupportedClassVersionError” නම් compile target සහ runtime versions බලන්න. curl වැඩ කරලා CSV empty නම් console එකේ rejected sample detail සහ payload එක පරීක්ෂා කරන්න.</p><p><b>Portfolio deliverable.</b> Repo එකේ wiring photo, data contract (utc,sequence,adc), Java සහ Kotlin වගකීම්, PASS log, සැබෑ CSV සහ failure case එකක් එක් කරන්න. Demo එකේ sensor එක අතින් ආවරණය කර raw count වෙනස්වීම සහ report state වෙනස්වීම දෙකම පෙන්වන්න. Interview එකේ “Why separate the two?” ඇහුවොත් ESP32 timing සහ sensing බලාගත් බවත් JVM gateway එකේ storage, testing හා reports පහසු වූ බවත් measurements එක්ක පැහැදිලි කරන්න.</p><p><b>තව කියවන්න</b> · <a href="https://adoptium.net/temurin/releases/">Temurin JDK</a> · <a href="https://kotlinlang.org/docs/command-line.html">Kotlin compiler</a> · <a href="https://kotlinlang.org/docs/java-interop.html">Java interop</a> · <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html">ESP32 Wi-Fi</a></p><label class="done"><input type="checkbox" value="8"> මේ පාඩම පුහුණු වුණා</label></section></div></main><script>
+const $=id=>document.getElementById(id);let state='UNKNOWN';$('reset').onclick=()=>{state='UNKNOWN';$('result').textContent=state};$('reset').click();$('apply').onclick=()=>{const x=$('raw').valueAsNumber;if(!Number.isInteger(x)||x<0||x>4095){$('result').textContent='Rejected · '+state;return}if(x<=1200)state='DARK';if(x>=2300)state='BRIGHT';$('result').textContent=x+' → '+state};
+const boxes=[...document.querySelectorAll('.done input')];let saved=[];try{saved=JSON.parse(localStorage.getItem('jk-lab-si'))||[]}catch{}function render(){const n=boxes.filter(x=>x.checked).length;$('bar').max=boxes.length;$('bar').value=n;$('score').textContent=n+' / '+boxes.length}boxes.forEach(b=>{b.checked=saved.includes(b.value);b.onchange=()=>{render();try{localStorage.setItem('jk-lab-si',JSON.stringify(boxes.filter(x=>x.checked).map(x=>x.value)))}catch{$('score').textContent+=' · session එකට පමණයි'}}});render()</script><div style="position:fixed;bottom:10px;left:9px;z-index:2147483647;background:#152442;border-radius:25px;padding:9px;box-shadow:0 2px 9px #0003"><a style="color:white;font:600 14px Arial;text-decoration:none;padding:7px" href="../index.html">All guides</a><a style="color:white;font:600 14px Arial;text-decoration:none;padding:7px" href="../roadmap.html">Roadmap</a></div></body>

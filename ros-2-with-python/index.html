@@ -1,0 +1,295 @@
+<!doctype html><html lang="si"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ROS 2 Python Coding Lab · Sinhala</title><style>*{box-sizing:border-box}body{margin:0;background:#f1f3ef;color:#203331;font:16px/1.85 Inter,system-ui,sans-serif}header{padding:clamp(28px,6vw,76px);background:#103b38;color:#fff;border-bottom:7px solid #edbc75}header small{color:#f5cf89;font-weight:bold}h1{font-size:clamp(39px,6vw,82px);line-height:1.08;letter-spacing:-.055em;margin:12px 0}main{max-width:1230px;margin:25px auto;display:grid;grid-template-columns:235px minmax(0,1fr);gap:24px;padding:0 18px}nav{position:sticky;top:12px;align-self:start;max-height:95vh;overflow:auto}nav a{display:block;padding:6px;text-decoration:none;font-size:14px}a{color:#235b51}section{background:white;border-radius:14px;border:1px solid #d2dcd4;padding:clamp(18px,3.4vw,42px);margin-bottom:18px}h2{line-height:1.4;margin-top:0}pre{background:#153535;color:#e0f3e0;padding:14px;overflow:auto;border-radius:8px;font:14px/1.62 monospace}label,details{display:block;padding:10px 0;border-top:1px solid #d8dfda}summary,label{cursor:pointer}td,th{padding:8px;border-bottom:1px solid #d8dfda;vertical-align:top;text-align:left}.btn{display:inline-block;background:#245b4f;color:white;padding:10px 16px;border-radius:8px;text-decoration:none}progress{accent-color:#e7b26d}@media(max-width:750px){main{display:block}nav{position:static;max-height:170px;margin-bottom:15px}td,th{font-size:14px}}</style><header><small>ROS 2 JAZZY　/　සිංහල CODING WORKBOOK</small><h1>Python Node Lab</h1><p>පළමු timer callback එකෙන් cancel කරන්න පුළුවන් inspection action එකක් දක්වා.</p><progress id="bar"></progress> <span id="count"></span></header><main><nav><a href="#c0">01　වැඩ පරිසරය සහ ඉගෙනගන්න මාර්ග දෙක</a><a href="#c1">02　පළමු Python node එක මුල සිට ලියමු</a><a href="#c2">03　Project workspace එක සහ packages දෙක</a><a href="#c3">04　Publisher සහ subscriber · data flow එක හදමු</a><a href="#c4">05　Parameters, service සහ QoS</a><a href="#c5">06　Custom action සහ business logic ලියමු</a><a href="#c6">07　Action server · එකවර callbacks කිහිපයක්</a><a href="#c7">08　Action client, launch සහ system tests</a><a href="#c8">09　Debugging, replay සහ portfolio</a></nav><div><section id="c0"><h2>වැඩ පරිසරය සහ ඉගෙනගන්න මාර්ග දෙක</h2><p>Mac M4 එකේ VMware තුළ Ubuntu 24.04 ARM64 + ROS 2 Jazzy යොදාගමු. මේ පොතේ commands ඔක්කොම Ubuntu Terminal එකේ run කරන්න. පළමු අදියරේ ඔයාම කුඩා package එකක් හදනවා. දෙවැනි අදියරේ වෙනම workspace එකක inspection station එක build කරනවා. Gazebo, camera හෝ physical hardware අවශ්‍ය නැහැ.</p><pre><code>source /opt/ros/jazzy/setup.bash
+echo &quot;$ROS_DISTRO&quot;
+which ros2 colcon
+/usr/bin/python3 -c &quot;import rclpy; print(rclpy.__file__)&quot;
+df -h ~</code></pre><p>jazzy, executables දෙකේ paths සහ rclpy path එක ලැබුණොත් පටන්ගන්න. setup.bash නැත්නම් Ubuntu version එක <code>lsb_release -ds</code> මඟින් බලලා Jazzy installation එක සම්පූර්ණ කරන්න. colcon නැතිනම් <code>sudo apt install python3-colcon-common-extensions</code>. System ROS packages සමඟ මුලින් Ubuntu system Python භාවිතා කරන්න. VM disk එකේ ඉඩ අඩු නම් build කිරීමට පෙර df output බලන්න.</p><p><b>යෝජිත පුහුණුව</b> • සතිය 1 node/package සහ pub/sub. සතිය 2 services, parameters හා QoS. සතිය 3 interfaces, actions සහ concurrency. සතිය 4 fault testing, replay, launch සහ GitHub demo. සෑම පාඩමකම මුලින් function එක ඔයාම ලියන්න, output අනුමාන කරන්න, ඊට පස්සේ source එකත් එක්ක සසඳන්න.</p><a class="btn" download="ROS2_Inspection_Workspace.zip" href="data:application/zip;base64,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cy9zcmMvaW5zcGVjdGlvbl9sYWIvaW5zcGVjdGlvbl9sYWIvY29yZS5weVBLAQIUAxQAAAAIAMyqkV2KbwXk/AAAAPcBAAA4AAAAAAAAAAAAAACkge8GAABpbnNwZWN0aW9uX3dzL3NyYy9pbnNwZWN0aW9uX2xhYi9pbnNwZWN0aW9uX2xhYi9oZWxsby5weVBLAQIUAxQAAAAIAMyqkV29UlDt6QMAAEYMAAA6AAAAAAAAAAAAAACkgUEIAABpbnNwZWN0aW9uX3dzL3NyYy9pbnNwZWN0aW9uX2xhYi9pbnNwZWN0aW9uX2xhYi9tYW5hZ2VyLnB5UEsBAhQDFAAAAAgAzKqRXYLrYyLkAQAATwQAADkAAAAAAAAAAAAAAKSBggwAAGluc3BlY3Rpb25fd3Mvc3JjL2luc3BlY3Rpb25fbGFiL2luc3BlY3Rpb25fbGFiL3NlbnNvci5weVBLAQIUAxQAAAAIAMyqkV0tpEiD9wAAAKUBAAA4AAAAAAAAAAAAAACkgb0OAABpbnNwZWN0aW9uX3dzL3NyYy9pbnNwZWN0aW9uX2xhYi9pbnNwZWN0aW9uX2xhYi93YXRjaC5weVBLAQIUAxQAAAAIAMyqkV24lItxowAAAAYBAAA5AAAAAAAAAAAAAACkgQoQAABpbnNwZWN0aW9uX3dzL3NyYy9pbnNwZWN0aW9uX2xhYi9sYXVuY2gvc3RhdGlvbi5sYXVuY2gucHlQSwECFAMUAAAACADMqpFdXfQ40PwAAAAcAgAALAAAAAAAAAAAAAAApIEEEQAAaW5zcGVjdGlvbl93cy9zcmMvaW5zcGVjdGlvbl9sYWIvcGFja2FnZS54bWxQSwECFAMUAAAACADMqpFdAAAAAAIAAAAAAAAAOAAAAAAAAAAAAAAApIFKEgAAaW5zcGVjdGlvbl93cy9zcmMvaW5zcGVjdGlvbl9sYWIvcmVzb3VyY2UvaW5zcGVjdGlvbl9sYWJQSwECFAMUAAAACADMqpFdG7NG/0AAAABhAAAAKgAAAAAAAAAAAAAApIGiEgAAaW5zcGVjdGlvbl93cy9zcmMvaW5zcGVjdGlvbl9sYWIvc2V0dXAuY2ZnUEsBAhQDFAAAAAgAzKqRXYtVSGtrAQAAvQIAACkAAAAAAAAAAAAAAKSBKhMAAGluc3BlY3Rpb25fd3Mvc3JjL2luc3BlY3Rpb25fbGFiL3NldHVwLnB5UEsBAhQDFAAAAAgA0qqRXTuXSWE2AQAAPAMAADIAAAAAAAAAAAAAAKSB3BQAAGluc3BlY3Rpb25fd3Mvc3JjL2luc3BlY3Rpb25fbGFiL3Rlc3QvdGVzdF9jb3JlLnB5UEsFBgAAAAAQABAANgYAAGIWAAAAAA==">↓ සම්පූර්ණ source workspace එක ගන්න</a><label><input type="checkbox" value="0"> මේ lab එක මම run කළා</label></section><section id="c1"><h2>පළමු Python node එක මුල සිට ලියමු</h2><p>Node එක ROS graph එකට එක්වන program කොටසක්. මුලින් තත්පරයකට වරක් අංකයක් log කරන node එකක් ලියමු. පහළ commands වලින් empty package එක සහ node file එක අරින්න.</p><pre><code>source /opt/ros/jazzy/setup.bash
+mkdir -p ~/ros_first_ws/src
+cd ~/ros_first_ws/src
+ros2 pkg create --build-type ament_python --license Apache-2.0 my_first_node --dependencies rclpy
+cd my_first_node
+nano my_first_node/heartbeat.py</code></pre><pre><code>import rclpy
+from rclpy.node import Node
+
+class Heartbeat(Node):
+    def __init__(self):
+        super().__init__(&#x27;heartbeat&#x27;)
+        self.count = 0
+        self.timer = self.create_timer(1.0, self.tick)
+
+    def tick(self):
+        self.count += 1
+        self.get_logger().info(f&#x27;tick {self.count}&#x27;)
+
+def main():
+    rclpy.init()
+    node = Heartbeat()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()</code></pre><p>nano තුළ Ctrl+O, Enter, Ctrl+X. <code>super().__init__</code> එකෙන් graph එකේ node නම ලියාපදිංචි වෙනවා. <code>self.count</code> callbacks අතර අගය මතක තබනවා. <code>self.tick</code> method එක timer එකට භාර දෙනවා. <code>self.tick()</code> ලෙස දැන්ම call කළොත් callback එක වෙනුවට එහි return value යනවා. <code>spin</code> timer/message/service events බලා callbacks ක්‍රියාත්මක කරනවා.</p><p>දැන් <code>nano setup.py</code> විවෘත කර දැනට තියෙන console_scripts ලැයිස්තුව ඇතුළට පහත string එක දාන්න. අනෙක් settings තබන්න.</p><pre><code>&#x27;console_scripts&#x27;: [
+    &#x27;heartbeat = my_first_node.heartbeat:main&#x27;,
+],</code></pre><pre><code>cd ~/ros_first_ws
+colcon build --symlink-install --packages-select my_first_node
+source install/setup.bash
+ros2 run my_first_node heartbeat</code></pre><p>Terminal A දුවන්න දෙන්න. Terminal B එකේ පහළ commands කරන්න. tick 1, tick 2 පෙනීම සහ /heartbeat graph එකේ පෙනීම වෙන වෙනම checks දෙකක්. අවසන් වූ විට A එකේ Ctrl+C.</p><pre><code>source /opt/ros/jazzy/setup.bash
+source ~/ros_first_ws/install/setup.bash
+ros2 node list
+ros2 node info /heartbeat</code></pre><details><summary>ඔයාම වෙනස් කරන්න • තත්පරයකට logs හතරක් ගන්න</summary><p>Timer period 1.0 වෙනුවට 0.25 දාන්න. Node එක නවතා නැවත run කරන්න. Python source edits symlink install සමඟ සාමාන්‍යයෙන් restart එකෙන් ලැබේ. setup.py entry point එක වෙනස් කළොත් rebuild සහ source කරන්න.</p></details><label><input type="checkbox" value="1"> මේ lab එක මම run කළා</label></section><section id="c2"><h2>Project workspace එක සහ packages දෙක</h2><p>Source ZIP එක Ubuntu VM එකට ගෙන Home folder එකට extract කරන්න. Extract කළ පසු <code>~/inspection_ws/src/inspection_lab/setup.py</code> තිබිය යුතුයි. GUI එකේ Download folder එක තෝරාගෙන Extract Here කර ලැබුණු inspection_ws folder එක Home එකට ගෙනියන්න. මුල් scratch package එක වෙනම තබන්න.</p><pre><code>source /opt/ros/jazzy/setup.bash
+cd ~/inspection_ws
+colcon list
+rosdep install --from-paths src --ignore-src -r -y
+colcon build --symlink-install --packages-up-to inspection_lab
+source install/setup.bash
+ros2 pkg executables inspection_lab
+ros2 interface show inspection_interfaces/action/Inspect</code></pre><p>colcon list එකේ inspection_interfaces සහ inspection_lab දෙකම පෙනෙන්න ඕනෑ. rosdep මුල් වරට initialize කර නැත්නම් <code>sudo rosdep init</code> එකවරක්, ඉන්පසු <code>rosdep update</code> කර install නැවත run කරන්න. Interface package එක build වීමෙන් generated Python type එක ලැබෙනවා. package.xml හි dependency එක අනුව colcon නිවැරදි පිළිවෙළ තෝරනවා. ඉදිරියේ සෑම අලුත් terminal එකකම පහළ lines දෙක මුලින් run කරන්න.</p><pre><code>source /opt/ros/jazzy/setup.bash
+source ~/inspection_ws/install/setup.bash</code></pre><p>ඉදිරියේ source වෙනස් කරන ගොනු තියෙන්නේ <code>~/inspection_ws/src/inspection_lab/inspection_lab/</code> ඇතුළේ. File එක copy කරලා වෙනම practice version එකක් ලියන්න හෝ මුලින් Git commit එකක් ගෙන පසුව exercise changes කරන්න.</p><label><input type="checkbox" value="2"> මේ lab එක මම run කළා</label></section><section id="c3"><h2>Publisher සහ subscriber · data flow එක හදමු</h2><p>Publisher එක sensor reading එක process එකෙන් පිටතට යවනවා. Subscriber එකට කලින් දන්නේ topic නම සහ message type එකයි. ළඟින්ම තියෙන communication agreement එක <code>temperature</code>, <code>std_msgs/msg/Float64</code>, °C. සාම්පලය hardware නැතුව baseline + sine wave ලෙස නිපදවනවා.</p><details><summary>inspection_lab/inspection_lab/sensor.py · විසඳුම කියවන්න</summary><pre><code>import math
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import Float64
+from std_srvs.srv import SetBool
+
+class Sensor(Node):
+    def __init__(self):
+        super().__init__(&#x27;sensor&#x27;)
+        self.declare_parameter(&#x27;baseline&#x27;, 25.0)
+        self.fault = False
+        self.index = 0
+        self.pub = self.create_publisher(Float64, &#x27;temperature&#x27;, 10)
+        self.create_service(SetBool, &#x27;inject_fault&#x27;, self.set_fault)
+        self.create_timer(0.25, self.publish_sample)
+
+    def set_fault(self, request, response):
+        self.fault = request.data
+        response.success = True
+        response.message = f&#x27;fault={self.fault}&#x27;
+        return response
+
+    def publish_sample(self):
+        base = self.get_parameter(&#x27;baseline&#x27;).value
+        value = float(&#x27;nan&#x27;) if self.fault else base + math.sin(self.index / 4)
+        self.index += 1
+        self.pub.publish(Float64(data=value))
+
+def main():
+    rclpy.init()
+    node = Sensor()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()</code></pre></details><details><summary>inspection_lab/inspection_lab/watch.py · විසඳුම කියවන්න</summary><pre><code>import rclpy
+from rclpy.node import Node
+from std_msgs.msg import Float64
+
+def main():
+    rclpy.init()
+    node = Node(&#x27;watch&#x27;)
+    def received(msg):
+        node.get_logger().info(f&#x27;{msg.data:.2f} degC&#x27;)
+    node.create_subscription(Float64, &#x27;temperature&#x27;, received, 10)
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()</code></pre></details><p><b>මුලින් ඔයා ලියන්න.</b> hello.py පිටපතක Float64 import කරන්න. __init__ ඇතුළේ publisher එක හදන්න. tick ඇතුළේ <code>self.pub.publish(Float64(data=25.0))</code> යොදන්න. පසුව data අගය වෙනස්වන ලෙස index එකක් එක් කරන්න. Subscriber එකට function එකක් ලියා msg.data decimal places දෙකකින් log කරන්න. විසඳුම් දෙක ඉහළින් අරින්න.</p><pre><code># Terminal A
+ros2 run inspection_lab sensor
+# Terminal B
+ros2 run inspection_lab watch
+# Terminal C
+ros2 topic list -t
+ros2 topic info /temperature --verbose
+ros2 topic echo /temperature --once
+ros2 topic hz /temperature</code></pre><p>0.25 s timer එකට ආසන්නව 4 Hz බලාපොරොත්තු වෙන්න. Node names සහ topic names වෙනස් දෙයක්. Subscriber නතර කළත් publisher දුවනවා. Terminal A/B දෙකම නවතා, test data එක CLI එකෙන් නිපදවා බලන්න. Watch එක නැවත run කර පහළ command එක වෙනත් terminal එකක දෙන්න.</p><pre><code>ros2 topic pub --once /temperature std_msgs/msg/Float64 &#x27;{data: 31.5}&#x27;</code></pre><details><summary>Package එක build වෙනවා, callback එක දුවන්නේ නැහැ. මුලින් බලන්නේ මොකක්ද?</summary><p>ros2 topic info --verbose මගින් resolved names, message type, publisher/subscriber count සහ QoS බලන්න. spin() ක්‍රියාත්මකද බලන්න. Duplicate sensor processes දුවනවා නම් දෙකෙන්ම readings එන්න පුළුවන්.</p></details><label><input type="checkbox" value="3"> මේ lab එක මම run කළා</label></section><section id="c4"><h2>Parameters, service සහ QoS</h2><p>baseline parameter එක node setting එකක්. Timer callback එක හැම sample එකකදීම එය කියවන නිසා runtime update එක ඒ මොහොතෙන් පසු readings වලට බලපානවා. inject_fault service එක කෙටි request/reply operation එකක්. Request එකේ data=True ලැබුණොත් sensor එක invalid value එවනවා. මේ වෙනස ඊළඟ project test එකේදී fault එකක් හිතාමතා නිර්මාණය කරනවා.</p><pre><code># Sensor එක එක වරක් පමණක් run කර තබන්න
+ros2 param get /sensor baseline
+ros2 param set /sensor baseline 32.0
+ros2 interface show std_srvs/srv/SetBool
+ros2 service call /inject_fault std_srvs/srv/SetBool &#x27;{data: true}&#x27;
+ros2 topic echo /temperature --once
+ros2 service call /inject_fault std_srvs/srv/SetBool &#x27;{data: false}&#x27;</code></pre><p>set_fault(request, response) අවසානයේ response return කරන්න. Service reply එක fault mode වෙනස් කළ බවයි. ඊළඟ sample එක valid ද කියලා topic එකෙන් බලන්න. තවත් exercise එකක් ලෙස low/high range ඇති parameter validation callback එකක් ලියලා −999.0 setting එක reject කරන්න.</p><p><b>QoS.</b> Depth 10 යනු Keep Last history එකේ රඳවාගන්න samples ගණන. Reliable profile එක නැවත යැවීම සඳහා සහාය දෙනවා. Best effort profile එක පරණ sample එක නැතිවුණත් වත්මන් sample එක වටිනා sensor streams සඳහා යොදාගන්න පුළුවන්. Best-effort publisher එකකට reliable subscriber එක match නොවෙයි. QoS වෙනස් කිරීම දෙපසම සැලසුම් කරන්න. Volatile durability නිසා අලුතින් join වුණු subscriber එකට පැරණි message එකක් අනිවාර්යයෙන් ලැබෙන්නේ නැහැ.</p><details><summary>Topic, service, action තුනෙන් මොකක් තෝරන්නේ?</summary><p>අඛණ්ඩ temperature stream → topic. Fault mode toggle කර පිළිතුරක් අවශ්‍යයි → service. Samples 40ක් එකතු කරමින් progress සහ cancel අවශ්‍යයි → action.</p></details><label><input type="checkbox" value="4"> මේ lab එක මම run කළා</label></section><section id="c5"><h2>Custom action සහ business logic ලියමු</h2><details><summary>inspection_interfaces/action/Inspect.action · විසඳුම කියවන්න</summary><pre><code>int32 samples
+---
+int32 collected
+float64 mean
+string reason
+---
+int32 collected
+float64 latest</code></pre></details><p>පළමු කොටස goal එක. Client එක ඉල්ලන sample ගණන. මැද කොටස result එක. අවසානයේ ලැබුණු ගණන, mean එක සහ අවසන් වූ හේතුව. අන්තිම කොටස feedback එක. මෙය API contract එකක් නිසා field නමක් වෙනස් කළොත් server, client සහ generated types තුනම update කර rebuild කරන්න.</p><details><summary>inspection_lab/inspection_lab/core.py · විසඳුම කියවන්න</summary><pre><code>import math
+
+def valid_goal(n):
+    return 1 &lt;= n &lt;= 120
+
+class Batch:
+    def __init__(self):
+        self.count = 0
+        self.total = 0.0
+
+    def add(self, value):
+        if not math.isfinite(value):
+            raise ValueError(&#x27;invalid sensor reading&#x27;)
+        self.count += 1
+        self.total += value
+
+    @property
+    def mean(self):
+        return self.total / self.count if self.count else 0.0</code></pre></details><p>Batch එකට ROS import එකක් අවශ්‍ය නැහැ. count සහ total තබන නිසා samples 100ක් හෝ 100,000ක් ආවත් list එකක් විශාල වෙන්නේ නැහැ. NaN එක එකතු කිරීමට කලින් reject කරන්න. එසේ නොකළොත් ඉතිරි mean එකත් NaN. count=0 විට mean=0 කියන convention එක caller ට collected field එකත් සමඟ තේරුම් ගත යුතුයි.</p><pre><code>cd ~/inspection_ws/src/inspection_lab
+python3 -m unittest discover -s test -v</code></pre><details><summary>Coding challenge • peak temperature එක result එකට දාන්න</summary><p>Batch එකේ පළමු valid sample එකෙන් peak පටන් ගන්න. ඊළඟ valid sample වල max ගන්න. Inspect.action result fields වලට float64 peak දාන්න. execute() result එකේ peak ලබාදෙන්න. Negative temperatures සහ empty result සඳහා tests ලියලා interface + application දෙකම rebuild කරන්න.</p></details><label><input type="checkbox" value="5"> මේ lab එක මම run කළා</label></section><section id="c6"><h2>Action server · එකවර callbacks කිහිපයක්</h2><details><summary>inspection_lab/inspection_lab/manager.py · විසඳුම කියවන්න</summary><pre><code>import time
+from queue import Queue, Empty, Full
+from threading import Lock
+import rclpy
+from rclpy.action import ActionServer, GoalResponse, CancelResponse
+from rclpy.callback_groups import ReentrantCallbackGroup
+from rclpy.executors import MultiThreadedExecutor
+from rclpy.node import Node
+from std_msgs.msg import Float64
+from inspection_interfaces.action import Inspect
+from inspection_lab.core import Batch, valid_goal
+
+class Manager(Node):
+    def __init__(self):
+        super().__init__(&#x27;manager&#x27;)
+        self.lock = Lock()
+        self.inbox = None
+        self.overflow = False
+        self.create_subscription(Float64, &#x27;temperature&#x27;, self.receive, 10)
+        self.server = ActionServer(self, Inspect, &#x27;inspect&#x27;, self.execute,
+            goal_callback=self.admit, cancel_callback=lambda _: CancelResponse.ACCEPT,
+            callback_group=ReentrantCallbackGroup())
+
+    def admit(self, request):
+        with self.lock:
+            if self.inbox is not None or not valid_goal(request.samples):
+                return GoalResponse.REJECT
+            self.inbox = Queue(maxsize=32)
+            self.overflow = False
+            return GoalResponse.ACCEPT
+
+    def receive(self, msg):
+        with self.lock:
+            if self.inbox is not None:
+                try:
+                    self.inbox.put_nowait(msg.data)
+                except Full:
+                    self.overflow = True
+
+    def execute(self, goal):
+        batch = Batch()
+        reason = &#x27;complete&#x27;
+        deadline = time.monotonic() + 2
+        try:
+            while batch.count &lt; goal.request.samples:
+                if goal.is_cancel_requested:
+                    reason = &#x27;canceled&#x27;
+                    break
+                with self.lock:
+                    overflow = self.overflow
+                if overflow:
+                    reason = &#x27;queue overflow&#x27;
+                    break
+                if time.monotonic() &gt;= deadline:
+                    reason = &#x27;sensor timeout&#x27;
+                    break
+                try:
+                    value = self.inbox.get(timeout=0.05)
+                except Empty:
+                    continue
+                try:
+                    batch.add(value)
+                except ValueError as err:
+                    reason = str(err)
+                    break
+                deadline = time.monotonic() + 2
+                goal.publish_feedback(Inspect.Feedback(collected=batch.count, latest=value))
+            if goal.is_cancel_requested:
+                reason = &#x27;canceled&#x27;
+                goal.canceled()
+            elif reason == &#x27;complete&#x27;:
+                goal.succeed()
+            else:
+                goal.abort()
+            return Inspect.Result(collected=batch.count, mean=batch.mean, reason=reason)
+        finally:
+            with self.lock:
+                self.inbox = None
+
+def main():
+    rclpy.init()
+    node = Manager()
+    executor = MultiThreadedExecutor(num_threads=3)
+    executor.add_node(node)
+    try:
+        executor.spin()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        executor.shutdown()
+        node.destroy_node()
+        rclpy.try_shutdown()</code></pre></details><ol><li><b>admit</b> — sample count 1–120 ද, වෙනත් goal එකක් දුවනවද බලනවා. Lock එක ඇතුළේ queue එක වෙන් කරන නිසා එකම විට ආ goals දෙකක් පිළිගැනීම වළක්වයි.</li><li><b>receive</b> — subscriber callback එක reading එක bounded queue එකට දාලා ඉක්මනින් ආපසු යනවා. Full නම් overflow flag එක තබනවා.</li><li><b>execute</b> — readings එකින් එක validation කර progress publish කරනවා. No sample තත්පර 2ක්, invalid sample හෝ overflow නම් abort. Cancel request එකක් නම් canceled. අවශ්‍ය ගණන ලැබුණාම succeed.</li><li><b>cleanup</b> — finally block එකේ active inbox ඉවත් කරන නිසා ඊළඟ client එකට goal එකක් එවන්න පුළුවන්.</li></ol><p>Blocking queue read එක single-thread executor එකක තැබුවොත් ඒ node එකේම subscriber callback එකට queue එක පුරවන්න වෙලාවක් නොලැබෙන්න පුළුවන්. මෙහි MultiThreadedExecutor එක, action සඳහා ReentrantCallbackGroup එක සහ කෙටි queue wait එක එක්වීමෙන් subscriber හා cancel callbacks වලට දුවන්න ඉඩ ලැබෙනවා. Lock එක තබාගෙන queue.get() බලා නොසිටින්න. Sensor timeout මනින monotonic clock එක OS wall clock වෙනස් වීමෙන් පසුපසට යන්නේ නැහැ.</p><label><input type="checkbox" value="6"> මේ lab එක මම run කළා</label></section><section id="c7"><h2>Action client, launch සහ system tests</h2><details><summary>inspection_lab/inspection_lab/client.py · විසඳුම කියවන්න</summary><pre><code>import rclpy
+from rclpy.node import Node
+from rclpy.action import ActionClient
+from inspection_interfaces.action import Inspect
+
+def main():
+    rclpy.init()
+    node = Node(&#x27;inspection_client&#x27;)
+    client = ActionClient(node, Inspect, &#x27;inspect&#x27;)
+    try:
+        if not client.wait_for_server(timeout_sec=5.0):
+            node.get_logger().error(&#x27;inspect server missing&#x27;)
+            return
+        samples = node.declare_parameter(&#x27;samples&#x27;, 8).value
+        cancel_at = node.declare_parameter(&#x27;cancel_at&#x27;, 0).value
+        seen = 0
+        def feedback(msg):
+            nonlocal seen
+            seen = msg.feedback.collected
+            node.get_logger().info(f&#x27;progress {seen}/{samples}&#x27;)
+        sent = client.send_goal_async(Inspect.Goal(samples=samples), feedback_callback=feedback)
+        rclpy.spin_until_future_complete(node, sent)
+        handle = sent.result()
+        if not handle.accepted:
+            node.get_logger().warn(&#x27;goal rejected&#x27;)
+            return
+        result = handle.get_result_async()
+        while rclpy.ok() and not result.done():
+            rclpy.spin_once(node, timeout_sec=0.2)
+            if cancel_at and seen &gt;= cancel_at and not result.done():
+                handle.cancel_goal_async()
+                cancel_at = 0
+        if result.done():
+            node.get_logger().info(str(result.result().result))
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()</code></pre></details><details><summary>inspection_lab/launch/station.launch.py · විසඳුම කියවන්න</summary><pre><code>from launch import LaunchDescription
+from launch_ros.actions import Node
+
+def generate_launch_description():
+    return LaunchDescription([
+        Node(package=&#x27;inspection_lab&#x27;, executable=role, output=&#x27;screen&#x27;)
+        for role in (&#x27;sensor&#x27;, &#x27;manager&#x27;)
+    ])</code></pre></details><p>කලින් අතින් ඇරපු sensor/watch nodes Ctrl+C කර නවත්වන්න. Launch file එකෙන් sensor සහ manager එකවර අරඹන්න. Client එක server discovery සඳහා තත්පර 5ක් බලා සිටී. Goal send future එක පිළිගැනීම ගැනයි. Result future එක වැඩේ අවසානය ගැනයි. Feedback වෙනම callback එකක ලැබෙනවා.</p><pre><code># A · මෙය දුවන්න දෙන්න
+ros2 launch inspection_lab station.launch.py
+# B · goal + feedback + result
+ros2 run inspection_lab client
+ros2 action list -t
+ros2 action info /inspect
+ros2 action send_goal /inspect inspection_interfaces/action/Inspect &#x27;{samples: 8}&#x27; --feedback</code></pre><p><b>වෙන වෙනම run කර verify කරන්න</b></p><pre><code># 1 · invalid goal → rejected
+ros2 run inspection_lab client --ros-args -p samples:=0
+# 2 · feedback 3කට පසු cancel request → canceled (race නිසා count වෙනස් විය හැකියි)
+ros2 run inspection_lab client --ros-args -p samples:=40 -p cancel_at:=3
+# 3 · fault → aborted, reason invalid sensor reading
+ros2 service call /inject_fault std_srvs/srv/SetBool &#x27;{data: true}&#x27;
+ros2 run inspection_lab client
+ros2 service call /inject_fault std_srvs/srv/SetBool &#x27;{data: false}&#x27;</code></pre><p>Timeout test එකට launch එක නවතා Terminal A තුළ <code>ros2 run inspection_lab manager</code> පමණක් අරඹන්න. B හි client එක run කරන්න. ~2 s පසු reason=sensor timeout. Busy test සඳහා launch නැවත අරඹා B හි samples=80 goal එකක් දෙන්න. ඒ අතර C හි තවත් client එකක් අරඹන්න. දෙවැනි goal එක reject විය යුතුයි. එකවර goals දෙකම එක sensor batch එක හොරෙන් share කිරීම මේ test එකෙන් අල්ලනවා.</p><label><input type="checkbox" value="7"> මේ lab එක මම run කළා</label></section><section id="c8"><h2>Debugging, replay සහ portfolio</h2><p>රොබෝ hardware එකක් නැතුවත් failure එක වෙන කෙනෙකුට නැවත පෙන්වන්න පුළුවන් ක්‍රමය bag එකක්. Launch දුවන අතර writable folder එකක command එක දෙන්න. තත්පර 10කට පසු Ctrl+C. එක් එක් recording එකට අලුත් output නමක් දෙන්න.</p><pre><code>ros2 bag record -o inspection_trial /temperature
+ros2 bag info inspection_trial
+# live launch එක නවතා A හි watch අරඹන්න
+ros2 run inspection_lab watch
+# B හි replay කරන්න
+ros2 bag play inspection_trial</code></pre><p>මෙහි recording එක sensor topic එක පමණයි. Goal, cancel සහ service call දාපු කාලය test report එකේ වෙනම තබන්න. Workspace test සඳහා පහත commands භාවිතා කරන්න.</p><pre><code>cd ~/inspection_ws
+colcon test --packages-select inspection_lab --event-handlers console_direct+
+colcon test-result --verbose</code></pre><table><tr><th>Symptom</th><th>ඊළඟ check එක</th></tr><tr><td>Terminal B හි package not found</td><td>එම terminal එකේම base සහ install/setup.bash source කරන්න. colcon list එකේ package එක තියෙනවද බලන්න.</td></tr><tr><td>No executable found</td><td>setup.py console_scripts හි module:function spelling, setup.cfg සහ rebuild බලන්න.</td></tr><tr><td>Custom type import error</td><td>Interface package build ප්‍රතිඵලය සහ ros2 interface show බලන්න. Workspace එකේ build/ නෙවෙයි install/setup.bash source කරන්න.</td></tr><tr><td>Nodes නොපෙනේ</td><td>Terminals දෙකේ ROS_DOMAIN_ID සමානද, එකම VM එකේද, node processes දුවනවද බලන්න.</td></tr><tr><td>Feedback නවතී</td><td>ros2 topic hz, fault mode, executor threads සහ queued data බලන්න. Logger එකේ last good reading එක සටහන් කරන්න.</td></tr></table><h3>ඔයාම කරන අවසාන වැඩය</h3><p>Inspection station එකකට sensor දෙකක් හදන්න. Relative topic names නිසා නැවත code ලියන්නේ නැතුව sensor node instances දෙක namespace දෙකක launch කළ හැකියි. එක් manager එකකට එක් sensor එක map කරන්න. Station A fault කරද්දී Station B goal එක complete වෙන test එකක් ලියන්න. පසුව simulator node එක වෙනුවට ESP32 serial adapter එකකින් ඒ Float64 contract එකට readings ලබාදෙන්න.</p><p>GitHub README එකට graph එක, interface, build commands, successful/aborted/canceled logs, unit-test output සහ demo video එක දාන්න. Interview එකේ queue එක bounded කළ හේතුව, timeout එක තෝරාගත් හැටි සහ single-thread blocking ගැටලුව ඔයාගේ project එකෙන් පැහැදිලි කරන්න.</p><p>මුල් ලේඛන · <a href="https://github.com/ros2/examples/tree/jazzy/rclpy">Jazzy Python examples</a> · <a href="https://docs.ros.org/en/jazzy/Tutorials.html">ROS 2 Jazzy tutorials</a> · <a href="https://github.com/ros2/rclpy/tree/jazzy">rclpy source</a></p><label><input type="checkbox" value="8"> මේ lab එක මම run කළා</label></section></div></main><script>const boxes=[...document.querySelectorAll('input')];function draw(){const n=boxes.filter(b=>b.checked).length;document.getElementById('bar').max=boxes.length;document.getElementById('bar').value=n;document.getElementById('count').textContent=n+' / '+boxes.length}for(const b of boxes){const k='ros2-jazzy-code-v1-'+b.value;try{b.checked=localStorage.getItem(k)==='yes'}catch{}b.onchange=()=>{draw();try{localStorage.setItem(k,b.checked?'yes':'no')}catch{}}}draw()</script><div style="position:fixed;bottom:10px;left:9px;z-index:2147483647;background:#152442;border-radius:25px;padding:9px;box-shadow:0 2px 9px #0003"><a style="color:white;font:600 14px Arial;text-decoration:none;padding:7px" href="../index.html">All guides</a><a style="color:white;font:600 14px Arial;text-decoration:none;padding:7px" href="../roadmap.html">Roadmap</a></div></body>

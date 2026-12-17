@@ -1,0 +1,50 @@
+<!doctype html><html lang="si"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ESP32 Fundamentals | CircuitDesk</title><style>
+*{box-sizing:border-box}body{--c:#1953a7;margin:auto;width:min(850px,93%);color:#182843;background:#f2f5fa;font:17px/1.85 system-ui,sans-serif}nav,footer{padding:18px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{position:sticky;top:0;background:#f2f5faf5;z-index:1}progress{min-width:60px;accent-color:var(--c);width:27%}header,section{padding:clamp(17px,4vw,38px);border-radius:20px;margin-bottom:18px;background:white;border:1px solid #dce4ec}header{background:linear-gradient(110deg,#101e37,var(--c));color:white}h1,h2{line-height:1.22;margin:10px 0}h1{font-size:clamp(32px,6vw,53px);letter-spacing:-1px}h2{font-size:25px}small{font:bold 14px monospace;letter-spacing:2px;color:var(--c)}header small{color:#fff}pre{background:#101e37;color:#e4f5ff;overflow:auto;padding:18px;border-radius:13px;font:15px/1.7 monospace}aside,.lab{padding:16px;background:#f1f6fa;border-radius:13px;margin:16px 0}summary,a,b{color:var(--c)}summary,button,label{cursor:pointer;font-weight:600}label{display:block;border-top:1px solid #ddd;margin-top:15px;padding-top:12px}input{accent-color:var(--c);vertical-align:middle}input[type=checkbox]{width:20px;height:20px}input[type=range]{width:100%}button{background:var(--c);border:none;color:white;padding:11px 16px;border-radius:10px;margin:4px;font-size:16px}output{display:block;font-weight:600;overflow-wrap:anywhere}details{padding:6px 0}.bar{display:flex;gap:4px;margin:12px 0}.bar span{background:#dae4f0;flex:1;text-align:center;border-radius:6px}.bar .on{background:var(--c);color:white}svg{width:100%}footer{font-size:15px}</style>
+<nav><a href="../index.html">All guides</a><a href="../roadmap.html">Roadmap</a><progress id="meter"></progress><span id="score"></span></nav><header><small>FOUNDATIONS / සිංහල</small><h1>ESP32 Fundamentals</h1>Classic ESP32 DevKit එකෙන් පළමු Serial message එකේ සිට button press counter එකක් දක්වා. Arduino IDE සහ Arduino-ESP32 board package එක භාවිත කරනවා.</header><section><small>LAB 01</small><h2>Board එක හඳුනාගමු</h2><p>ESP32 chip එකේ processor, memory සහ GPIO වැනි peripherals තියෙනවා. Dev board එකෙන් USB සම්බන්ධතාව සහ pins භාවිත කරන්න පහසු වෙනවා. මේ labs සඳහා ESP32-DevKitC V4 වැනි classic board එකක IO18 භාවිත කරනවා. C3 හෝ S3 නම් board pinout එක වෙනම පරීක්ෂා කරන්න. පළමු lab එකට board එක සහ USB data cable එක පමණක් අවශ්‍යයි.</p><pre>Arduino IDE → Boards Manager
+Search: esp32 by Espressif Systems
+Select the matching board
+Tools → Port → select USB serial port</pre><aside><b>ඔයාගේ වාරය</b><br>Port එක හඳුනාගන්න board එක ඉවත් කළ විට සහ සම්බන්ධ කළ විට ලැයිස්තුව සසඳන්න. Board package එක සොයාගන්න බැරි නම් පහත Installation link එකෙන් Boards Manager URL එක බලන්න.</aside><details><summary>පිළිතුර සහ හේතුව</summary>අලුතෙන් දිස්වන USB serial port එක තෝරන්න. LED එක දැල්වුණත් port එක නොපෙනේ නම් data cable එකක්ද බලන්න. මේ labs සඳහා USB power එක පමණක් භාවිත කරන්න.</details><label><input type="checkbox"> පාඩම අවසන්</label></section><section><small>LAB 02</small><h2>Serial Monitor</h2><p>පහත sketch එක අලුත් Arduino sketch එකකට paste කර Verify, Upload කරන්න. setup එක boot වෙද්දී එක්වරක් run වෙනවා. loop එක නැවත නැවත run වෙනවා. Serial Monitor එකේ 115200 baud තෝරා reset කළ විට මුල් පණිවිඩයත් බලන්න.</p><pre>void setup() {
+  Serial.begin(115200);
+  Serial.println(&quot;Ready&quot;);
+}
+void loop() {
+  Serial.println(millis());
+  delay(1000);
+}</pre><aside><b>ඔයාගේ වාරය</b><br>පේළි දෙකක අගයන් අතර වෙනස මනින්න. delay(250) දැම්මොත් තත්පරයකට පේළි කීයක් පමණ ලැබෙයිද?</aside><details><summary>පිළිතුර සහ හේතුව</summary>millis() startup එකේ සිට milliseconds ගණන් කරනවා. මුලින් වෙනස 1000 ආසන්නයි. වෙනස් කළ පසු තත්පරයකට පේළි 4ක් ආසන්නයි. delay කාලය තුළ මේ loop එකේ ඊළඟ උපදෙස් ක්‍රියාත්මක වෙන්නේ නැහැ.</details><label><input type="checkbox"> පාඩම අවසන්</label></section><section><small>LAB 03</small><h2>GPIO සහ INPUT_PULLUP</h2><p>USB ඉවත් කර normally open push button එකේ switch contacts දෙක IO18 සහ GND අතර සම්බන්ධ කරන්න. Pin අංකය header එකේ 18 වැනි ස්ථානය නොව IO18 ලෙස ලකුණු කළ pin එකයි. GPIO එකට 5 V දෙන්න එපා. INPUT_PULLUP මඟින් අභ්‍යන්තර resistor එකක් pin එක HIGH තත්ත්වයේ තබනවා. Button එක වැසූ විට GND නිසා LOW වෙනවා. පහතින් browser එකේම අත්හදා බලන්න.</p><div class=lab><button id=btn>Press</button><output id=state>HIGH · Released · 0</output></div><aside><b>ඔයාගේ වාරය</b><br>Button එක අල්ලාගෙන සිටින අතර loop එක දස වරක් කියවුවොත් LOW දස වරක් ලැබෙන්න පුළුවන්ද?</aside><details><summary>පිළිතුර සහ හේතුව</summary>ඔව්. LOW යනු තත්ත්වයක්. Press event එක යනු HIGH සිට LOW වෙත මාරුවීමක්. Button එක නිදහස් කළ විටත් LOW නම් එකිනෙක සම්බන්ධ වී ඇති එකම පැත්තේ legs භාවිත කරලාද බලන්න.</details><label><input type="checkbox"> පාඩම අවසන්</label></section><section><small>LAB 04</small><h2>පළමු digital input එක</h2><p>Wiring එක නැවත බලලා USB සම්බන්ධ කරන්න. පෙර sketch එක සම්පූර්ණයෙන්ම පහත sketch එකෙන් මාරු කරන්න. digitalRead මඟින් ඒ මොහොතේ pin state එක කියවනවා.</p><pre>constexpr int BTN = 18;
+void setup() {
+  Serial.begin(115200);
+  pinMode(BTN, INPUT_PULLUP);
+}
+void loop() {
+  int level = digitalRead(BTN);
+  Serial.println(level == LOW ? &quot;Pressed&quot; : &quot;Released&quot;);
+  delay(200);
+}</pre><aside><b>ඔයාගේ වාරය</b><br>තත්පරයක් button එක ඔබාගෙන Serial Monitor එක බලන්න. ඉතා කෙටි press එකක් මඟහැරෙන්නේ ඇයි?</aside><details><summary>පිළිතුර සහ හේතුව</summary>Pressed පේළි 5ක් පමණ පෙනෙයි. Samples දෙක අතර ඔබා නිදහස් කළොත් කියවීම් දෙකම HIGH වෙන්න පුළුවන්. ඊළඟ sketch එකෙන් දිගු delay එක ඉවත් කරනවා.</details><label><input type="checkbox"> පාඩම අවසන්</label></section><section><small>LAB 05</small><h2>Mini project · Debounced counter</h2><p>Mechanical contacts එක් වරක් ඔබද්දී ඉතා ඉක්මනින් කිහිප වතාවක් විවෘත සහ වැසෙන්න පුළුවන්. raw කියවීම අවසන් වරට වෙනස් වූ වේලාව මතක තබාගන්න. අගය 30 ms පුරා ස්ථාවර නම් පමණක් පිළිගන්න. පහත code එක වෙනම සම්පූර්ණ sketch එකක්.</p><pre>constexpr int BTN = 18;
+int lastRaw = HIGH, stable = HIGH;
+unsigned long changedAt = 0, presses = 0;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BTN, INPUT_PULLUP);
+}
+void loop() {
+  unsigned long now = millis();
+  int raw = digitalRead(BTN);
+  if (raw != lastRaw) {
+    lastRaw = raw;
+    changedAt = now;
+  }
+  if (raw != stable &amp;&amp; now - changedAt &gt;= 30UL) {
+    stable = raw;
+    if (stable == LOW) {
+      ++presses;
+      Serial.println(presses);
+    }
+  }
+}</pre><aside><b>ඔයාගේ වාරය</b><br>Button එක නිදහස්ව තබා board එක reset කරන්න. තත්පර දෙකක් ඔබාගෙන ඉඳලා අතහරින්න. තව වාර 4ක් පැහැදිලි විරාම සහිතව ඔබන්න. අවසාන අගය ලියන්න.</aside><details><summary>පිළිතුර සහ හේතුව</summary>1 සිට 5 දක්වා පේළි පහක් ලැබිය යුතුයි. දිගටම LOW තිබුණත් stable වෙනස් නොවන නිසා නැවත ගණන් කරන්නේ නැහැ. 30 msට අඩු press එකක් ඉවත් විය හැකියි. අභියෝගයක් ලෙස presses 5ක් වූ විට Serial Monitor එකේ Goal reached කියලා එක් වරක් පෙන්වන්න.</details><label><input type="checkbox"> පාඩම අවසන්</label></section><footer>Further reading <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html">Installation</a> · <a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html">Pinout</a> · <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/api/gpio.html">GPIO</a></footer>
+<script>
+const el=id=>document.getElementById(id),boxes=[...document.querySelectorAll('[type=checkbox]')],key='cd-ESP32_Fundamentals-v1'
+function update(sync=false){let a=boxes.map(b=>b.checked);el('meter').max=a.length;el('meter').value=a.filter(Boolean).length;el('score').textContent=el('meter').value+' / '+a.length;try{localStorage.setItem(key,JSON.stringify(a));if(sync){let d=new Set(JSON.parse(localStorage.cdDone||'[]'));if(a.every(Boolean))d.add('esp32-fundamentals');else d.delete('esp32-fundamentals');localStorage.cdDone=JSON.stringify([...d])}}catch{}}
+boxes.forEach((b,i)=>{try{b.checked=!!JSON.parse(localStorage.getItem(key)||'[]')[i]}catch{}b.onchange=()=>update(true)});update()
+let held=false,n=0;el('btn').onclick=()=>{held=!held;if(held)n++;el('btn').textContent=held?'Release':'Press';el('state').textContent=(held?'LOW · Pressed':'HIGH · Released')+' · '+n}
+</script></html>

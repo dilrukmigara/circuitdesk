@@ -1,0 +1,30 @@
+<!doctype html><html lang="si"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C++ Basics · CircuitDesk</title>
+<style>
+body{margin:auto;width:min(780px,92%);font:17px/1.9 Arial,sans-serif;color:#172845;background:#f3f7fc}nav,footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:22px 0}a{font-weight:bold;text-decoration:none;color:#2151c6}header,main,aside{padding:clamp(18px,4vw,36px);border-radius:21px;margin-bottom:16px;background:white}header{background:linear-gradient(110deg,#112342,#2358a7);color:white}small{letter-spacing:2px;color:#84f6d9;font-weight:bold}h1{font-size:clamp(30px,6vw,47px);line-height:1.14;margin:15px 0}h2{font-size:22px;line-height:1.5;margin:28px 0 10px}h2:first-child,p{margin:0}pre{overflow:auto;padding:19px;border-radius:14px;background:#102340;color:#ecf5ff;font:15px/1.7 monospace}summary{cursor:pointer;color:#2251bd;font-weight:bold}details{margin-top:15px}aside{background:#dff5ef}input,button{box-sizing:border-box;font:inherit;border:1px solid #aec3db;border-radius:10px;padding:6px 12px;margin:12px 6px 8px 0;max-width:100%}input{width:135px}button{background:#245bd9;color:white;cursor:pointer}output{display:block;font-weight:bold}footer{font-size:15px}
+</style><nav><a href="../index.html">CircuitDesk</a><a href="../roadmap.html">Roadmap</a></nav>
+<header><small>BASICS &nbsp; 5 / 5</small><h1>C++ Basics</h1>C++17 වලින් sensor අගයන් පරීක්ෂා කර pass by reference ඉගෙනගන්න.</header>
+<main><h2>Type එකක කාර්යය</h2><p>int මඟින් පූර්ණ සංඛ්‍යාත් bool මඟින් true හෝ false අගයත් නිරූපණය කරනවා. unsigned count = 0 කියන්නේ ඍණ නොවන පූර්ණ සංඛ්‍යාවක් 0න් ආරම්භ කිරීමයි. main කියන්නේ program එකේ ක්‍රියාත්මක වීම ආරම්භ වන function එක.</p><h2>Compile කරමු</h2><p>පහත code එක monitor.cpp ලෙස save කරන්න. Mac එකේ clang++ -std=c++17 -Wall -Wextra monitor.cpp -o monitor හෝ Ubuntu වල g++ -std=c++17 -Wall -Wextra monitor.cpp -o monitor run කරන්න. Compiler එක සාර්ථකව අවසන් වුණාම ./monitor run කරන්න.</p><pre><code>#include &lt;iostream&gt;
+void increment(unsigned&amp; count) {
+    ++count;
+}
+int main() {
+    int readings[] = {-1, 0, 100, 101};
+    unsigned valid = 0;
+    for (int value : readings) {
+        bool ok = value &gt;= 0 &amp;&amp; value &lt;= 100;
+        if (ok) increment(valid);
+    }
+    std::cout &lt;&lt; valid &lt;&lt; &#x27;\n&#x27;;
+}</code></pre><details><summary>ලැබිය යුතු පිළිතුර බලන්න</summary><pre>2</pre></details><h2>Reference එකේ වෙනස</h2><p>&amp;&amp; නිසා සීමා දෙකම සපුරන්න ඕනේ. 0 සහ 100 සමත් වෙනවා. unsigned&amp; count කියන්නේ valid variable එකටම තවත් නමක්. ++count මඟින් valid වැඩි වෙනවා. &amp; ඉවත් කළොත් වෙනස් වෙන්නේ function එකට ලැබෙන පිටපතයි.</p></main>
+<aside><h2>ඔයාම කරලා බලන්න</h2>unsigned&amp; වෙනුවට unsigned යොදා නැවත compile කර run කරන්න. ඉන්පසු &amp; ආපසු දමා readings වලට 50ත් එකතු කරන්න.<details><summary>විසඳුම බලන්න</summary>පළමුව 0 ලැබෙනවා. compiler එකෙන් unused parameter warning එකක් එන්නත් පුළුවන්. දෙවන වර 0, 100 සහ 50 නිසා 3 ලැබෙනවා.</details></aside>
+<main><h2>දැනුම පරීක්ෂා කරමු</h2><form id="test"><label for="answer">Reference සහිත code එකේ readings ලෙස {-3, 0, 1, 99, 100, 110} දුන්නොත් output එක කීයද?</label><br><input required type="number" id="answer" placeholder="අගය"><button>පරීක්ෂා කරන්න</button><output id="result" aria-live="polite"></output></form>
+<button id="complete">Mark complete</button><p id="statusText"></p></main>
+<footer><a href="../roadmap.html">Roadmap</a><a href="../electronics-design/index.html">Next · Electronics Design</a></footer>
+<script>
+let done=new Set()
+try{done=new Set(JSON.parse(localStorage.cdDone||'[]'))}catch{}
+function refresh(){complete.textContent=done.has('cpp-basics')?'Completed ✓ · Undo':'Mark complete'}
+refresh()
+complete.onclick=()=>{done.has('cpp-basics')?done.delete('cpp-basics'):done.add('cpp-basics');refresh();try{localStorage.cdDone=JSON.stringify([...done])}catch{statusText.textContent='Storage unavailable'}}
+test.onsubmit=ev=>{ev.preventDefault();result.textContent=answer.valueAsNumber===4?'නිවැරදියි! 0 හා 100 දෙකත් ඇතුළුව අගයන් හතරක් සීමාව තුළ තියෙනවා.':'නැවත උත්සාහ කරන්න. '+"0 \u0dc3\u0dc4 100\u0dad\u0dca \u0d87\u0dad\u0dd4\u0dc5\u0dad\u0dca \u0d9a\u0dbb\u0db1\u0dca\u0db1."}
+</script></html>

@@ -1,0 +1,21 @@
+<!doctype html><html lang="si"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maths for Robotics · CircuitDesk</title>
+<style>
+body{margin:auto;width:min(780px,92%);font:17px/1.9 Arial,sans-serif;color:#172845;background:#f3f7fc}nav,footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:22px 0}a{font-weight:bold;text-decoration:none;color:#2151c6}header,main,aside{padding:clamp(18px,4vw,36px);border-radius:21px;margin-bottom:16px;background:white}header{background:linear-gradient(110deg,#112342,#2358a7);color:white}small{letter-spacing:2px;color:#84f6d9;font-weight:bold}h1{font-size:clamp(30px,6vw,47px);line-height:1.14;margin:15px 0}h2{font-size:22px;line-height:1.5;margin:28px 0 10px}h2:first-child,p{margin:0}pre{overflow:auto;padding:19px;border-radius:14px;background:#102340;color:#ecf5ff;font:15px/1.7 monospace}summary{cursor:pointer;color:#2251bd;font-weight:bold}details{margin-top:15px}aside{background:#dff5ef}input,button{box-sizing:border-box;font:inherit;border:1px solid #aec3db;border-radius:10px;padding:6px 12px;margin:12px 6px 8px 0;max-width:100%}input{width:135px}button{background:#245bd9;color:white;cursor:pointer}output{display:block;font-weight:bold}footer{font-size:15px}
+</style><nav><a href="../index.html">CircuitDesk</a><a href="../roadmap.html">Roadmap</a></nav>
+<header><small>BASICS &nbsp; 2 / 5</small><h1>Maths for Robotics</h1>දුර, කාලය සහ රෝදයේ වට ගණනෙන් robot එකේ වේගය ගණනය කරන්න.</header>
+<main><h2>Units එකට ගළපමු</h2><p>මීටරයකට සෙන්ටිමීටර් 100ක් තියෙනවා. ඒ නිසා 10 cm විෂ්කම්භයක් 0.10 m වෙනවා. තත්පරයකට milliseconds 1000ක් නිසා 2500 ms කියන්නේ 2.5 s. සූත්‍රයට කලින් මිනුම් ඒකක ලියන්න.</p><h2>එක වටයකින් යන දුර</h2><p>රෝදය ලිස්සන්නේ නැත්නම් එක සම්පූර්ණ වටයකින් යන දුර එහි පරිධියට සමානයි. පරිධිය π × විෂ්කම්භය. අරය පාවිච්චි කරනවා නම් 2πr. පහත ගණනය calculator එකෙන් කරන්න.</p><pre><code>D = 0.10 m
+C ≈ 3.1416 × 0.10 = 0.31416 m
+distance = 4 × 0.31416 = 1.25664 m
+speed = 1.25664 / 2</code></pre><details><summary>ලැබිය යුතු පිළිතුර බලන්න</summary><pre>0.62832 m/s</pre></details><h2>Encoder එක කියවමු</h2><p>රෝදයේ එක වටයකට counts 20ක් නම් counts 80ක් කියන්නේ වට 4ක්. counts ගණන 20න් බෙදලා වට ගණන ගන්න. ඒක පරිධියෙන් ගුණ කළාම දුර ලැබෙනවා. මෝටරයේ shaft එකට encoder එක සවි කළොත් gear ratio එකත් සැලකිල්ලට ගන්න.</p></main>
+<aside><h2>ඔයාම කරලා බලන්න</h2>විෂ්කම්භය 8 cm රෝදයක් තත්පර 3කදී counts 60ක් දුන්නා. වටයකට counts 20ක් නම් වේගය සොයන්න.<details><summary>විසඳුම බලන්න</summary>වට 3යි. දුර 3 × π × 0.08 ≈ 0.754 m. වේගය 0.754 ÷ 3 ≈ 0.251 m/s. ඇත්ත දුර අඩු නම් රෝදය ලිස්සා යාම හේතුවක් වෙන්න පුළුවන්.</details></aside>
+<main><h2>දැනුම පරීක්ෂා කරමු</h2><form id="test"><label for="answer">150 cm දුරක් තත්පර 3කින් ගියොත් වේගය cm/s වලින් කීයද?</label><br><input required type="number" id="answer" placeholder="අගය"><button>පරීක්ෂා කරන්න</button><output id="result" aria-live="polite"></output></form>
+<button id="complete">Mark complete</button><p id="statusText"></p></main>
+<footer><a href="../roadmap.html">Roadmap</a><a href="../binary/index.html">Next · Binary & Digital Logic</a></footer>
+<script>
+let done=new Set()
+try{done=new Set(JSON.parse(localStorage.cdDone||'[]'))}catch{}
+function refresh(){complete.textContent=done.has('robot-maths')?'Completed ✓ · Undo':'Mark complete'}
+refresh()
+complete.onclick=()=>{done.has('robot-maths')?done.delete('robot-maths'):done.add('robot-maths');refresh();try{localStorage.cdDone=JSON.stringify([...done])}catch{statusText.textContent='Storage unavailable'}}
+test.onsubmit=ev=>{ev.preventDefault();result.textContent=answer.valueAsNumber===50?'නිවැරදියි! සාමාන්‍ය වේගය = ගිය මුළු දුර ÷ ගත වූ කාලය.':'නැවත උත්සාහ කරන්න. '+"\u0daf\u0dd4\u0dbb \u0d9a\u0dcf\u0dbd\u0dba\u0dd9\u0db1\u0dca \u0db6\u0dd9\u0daf\u0db1\u0dca\u0db1."}
+</script></html>

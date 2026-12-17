@@ -1,0 +1,183 @@
+<!doctype html><html lang="si"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IoT Field Lab · Sinhala</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f2e9;color:#193933;font:16px/1.9 Inter,system-ui,sans-serif}header{background:linear-gradient(120deg,#112f31,#1c5648);padding:clamp(28px,6vw,78px);color:white;border-bottom:7px solid #edb45f}header small{color:#ffd597;font-weight:bold}h1{font-size:clamp(40px,7vw,86px);line-height:1.03;letter-spacing:-.055em;margin:13px 0}main{max-width:1230px;margin:25px auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:25px;padding:0 18px}nav{position:sticky;top:12px;align-self:start;max-height:96vh;overflow:auto}nav a{display:block;padding:7px;text-decoration:none;font-size:14px;color:#265b4f}section{background:white;border:1px solid #d7dfd5;border-radius:16px;padding:clamp(17px,3.7vw,42px);margin-bottom:18px}h2{line-height:1.4;margin-top:0}pre{background:#173431;color:#e3f3dd;border-radius:7px;padding:15px;overflow:auto;font:14px/1.6 monospace}.scroll{overflow:auto}td,th{padding:9px;text-align:left;vertical-align:top;border-bottom:1px solid #d3ded4}th{background:#e9f0e7}label,details{display:block;padding:11px 0;border-top:1px solid #d8e0d7}label,summary{cursor:pointer}.btn,button{display:inline-block;color:white;background:#265948;padding:9px 14px;font:inherit;border:0;border-radius:8px;text-decoration:none;cursor:pointer}.bench{padding:18px;background:#edf3e5;border-radius:11px}a{color:#21654f}progress{accent-color:#edbd72}@media(max-width:760px){main{display:block}nav{position:static;max-height:170px;margin-bottom:16px}td,th{padding:5px;font-size:14px}}</style><header><small>ESP32　/　MAC　/　සිංහල වැඩපොත</small><h1>IoT Field Lab</h1><p>Sensor reading එකක ගමන — USB සිට HTTP, MQTT සහ live dashboard එක දක්වා.</p><progress id="bar"></progress> <span id="score"></span></header><main><nav><a href="#s0">01　IoT system එකේ ගමන</a><a href="#s1">02　Protocol එක තෝරන්නේ කොහොමද?</a><a href="#s2">03　Mac setup සහ data contract</a><a href="#s3">04　Lab 1 · HTTP POST, GET සහ errors</a><a href="#s4">05　Lab 2 · MQTT topics සහ broker</a><a href="#s5">06　Delivery lab · acknowledgement එක දෙන්නේ කවුද?</a><a href="#s6">07　Lab 3 · Offline outbox සහ recovery</a><a href="#s7">08　Lab 4 · සැබෑ DHT11 reading එක සම්බන්ධ කරන්න</a><a href="#s8">09　Deployment design · security, power සහ scale</a><a href="#s9">10　Portfolio project · Classroom Telemetry Gateway</a></nav><div><section id="s0"><h2>IoT system එකේ ගමන</h2><p>පන්තියක temperature reading එකක් ගුරු මේසයේ dashboard එකට ගෙනෙමු. Sensor එක 28.2 කියලා කිව්වාම ඒ අගය මොන ඒකකයෙන්ද, කුමන කාමරයෙන්ද, සම්බන්ධතාව නැතිවුණොත් එය රැකෙයිද කියන ප්‍රශ්නවලට software එකෙන් පිළිතුරු දෙන්න ඕනෑ. මේ workbook එකේ ආරම්භයේ Mac එක readings පහක් සාදනවා. අවසානයේ ඒ input එක ඔයාගේ ESP32 + DHT11 එකට මාරු කරනවා.</p><div class="scroll"><table><tr><th>Layer</th><th>මේ project එකේ වගකීම</th></tr><tr><td>Device</td><td>DHT11 → ESP32. සෑම තත්පර 2.5කටම °C අගයක් USB serial හරහා එවයි.</td></tr><tr><td>Gateway / edge</td><td>Mac එක valid reading එකකට ID එකක් දී local outbox එකට ලියයි. HTTP හෝ MQTT තෝරා යවයි.</td></tr><tr><td>Receiver</td><td>HTTP handler හෝ MQTT subscriber JSON පරීක්ෂා කර එකම SQLite database එකට ලියයි.</td></tr><tr><td>Application</td><td>Browser එක තත්පර 2කට වරක් API එක කියවා අවසාන readings 20 පෙන්වයි.</td></tr></table></div><p>යෝජිත සති හතර • පළමුව Mac simulation සහ HTTP. දෙවැනි සතියේ broker, topics, QoS. තුන්වැනි සතියේ physical sensor. හතරවැනි සතියේ outages, security design සහ portfolio tests. මුල් practicals සඳහා ESP32, VM හෝ cloud account අවශ්‍ය නැහැ.</p><a class="btn" download="IoT_Room_Labs.zip" href="data:application/zip;base64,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">↓ Code සහ dashboard බාගන්න</a><label><input type="checkbox" value="0"> මේ කොටස පුහුණු වුණා</label></section><section id="s1"><h2>Protocol එක තෝරන්නේ කොහොමද?</h2><div class="scroll"><table><tr><th>තාක්ෂණය</th><th>ගැළපෙන වැඩය</th><th>Design තීරණය</th></tr><tr><td>UART / I²C / SPI</td><td>Board එකේ sensor සහ MCU හුවමාරුව</td><td>Pins, bus timing, device addresses හෝ chip selects බලන්න. DHT11 තමන්ගේ single-wire timing භාවිතා කරනවා.</td></tr><tr><td>Wi-Fi / Ethernet</td><td>Gateway හෝ device එක IP network එකට ගන්න</td><td>Wi-Fi සඳහා radio power සහ reconnect. Ethernet සඳහා cable සහ port.</td></tr><tr><td>BLE GATT</td><td>Phone එකට nearby setup/status</td><td>Service සහ characteristic තෝරන්න. Notify subscribe කළ පසු updates යවන්න.</td></tr><tr><td>Zigbee / Thread</td><td>අඩු බලය භාවිත කරන බහු-node networks</td><td>Zigbee coordinator/gateway හෝ Thread border router අවශ්‍යතාව බලන්න. Thread IPv6 ගෙනයයි.</td></tr><tr><td>LoRaWAN / cellular</td><td>දුරින් තිබෙන අඩු-rate telemetry හෝ mobile assets</td><td>LoRaWAN coverage, airtime සහ payload සීමා. Cellular සඳහා operator coverage, SIM/data හා power budget.</td></tr><tr><td>HTTP(S)</td><td>Device එක server එකට record එකක් දෙයි හෝ configuration ගනී</td><td>Request එකකට response එකක්. API contract සහ status code පරීක්ෂා කරන්න.</td></tr><tr><td>MQTT</td><td>එක temperature stream එක dashboard, alert service සහ recorder එකට</td><td>Publisher සහ subscribers අතර broker එක topic අනුව messages බෙදාදෙයි.</td></tr><tr><td>CoAP</td><td>සීමිත resources ඇති nodes සඳහා resource read/write</td><td>සාමාන්‍ය UDP binding එකේ confirmable request/ACK සහ retry තිබේ. Observe extension එකෙන් වෙනස්කම් ලබාගත හැකියි.</td></tr><tr><td>WebSocket</td><td>විවෘත dashboard එකට live push</td><td>එක connection එකෙන් දෙපැත්තට messages. Reconnect සහ missed history application එක සලසන්න.</td></tr></table></div><p>Wi-Fi සහ MQTT එකම device එකේ එකට පාවිච්චි කරනවා. Wi-Fi හරහා IP connectivity ලැබෙයි. ඒ මත TCP connection එකක් භාවිතා කර MQTT messages යැවිය හැකියි. HTTPS යෙදූ විට HTTP සඳහා TLS encryption සහ server identity verification ලැබෙනවා.</p><details><summary>කාමර 50ක readings එකවර alarm service එකටත් dashboard එකටත් දෙනවා නම්?</summary><p>Device එක room-specific topic එකකට publish කරන්න. Services දෙකම subscribe කරන්න. පරණ සතියක history query කිරීම සඳහා database + HTTP GET endpoint එකක් තබන්න.</p></details><label><input type="checkbox" value="1"> මේ කොටස පුහුණු වුණා</label></section><section id="s2"><h2>Mac setup සහ data contract</h2><p>ZIP එක extract කර Terminal එකේ <code>cd </code> ලියා space එකක් දී <b>iot-room</b> folder එක drag කර Return ඔබන්න. පහත commands එකින් එක run කරන්න. සෑම අලුත් terminal එකකම මේ folder එකට ගොස් venv activate කරන්න. HTTP simulation එක Python standard library පමණක් භාවිතා කරනවා.</p><pre>pwd
+ls
+python3 --version
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install &quot;paho-mqtt&gt;=2,&lt;3&quot; pyserial
+# MQTT broker සහ CLI tools සඳහා Homebrew ඇති Mac එකේ
+brew install mosquitto</pre><p>Python 3.10 හෝ ඉහළ version එකක් තෝරන්න. Homebrew නැත්නම් MQTT lab එකට පෙර brew.sh හරහා macOS installation පියවර අනුගමනය කරන්න. <code>which mosquitto mosquitto_pub mosquitto_sub</code> දී paths පෙනෙන්න ඕනෑ.</p><pre>{&quot;id&quot;:&quot;room1-demo-001&quot;,&quot;temp_c&quot;:28.2}</pre><p><code>id</code> යනු එක measurement එකේ identity එක. එකම reading එක නැවත යවද්දීත් එම ID එකම තබනවා. <code>temp_c</code> Celsius වලින් finite number එකක්. Receiver එකේ −40…85 සීමාව demo schema එක සඳහායි. DHT11 එකේ actual range සහ accuracy සඳහා module datasheet බලන්න. <code>received</code> යනු server එක record එක ලබාගත් UTC වෙලාව. Offline sample එක ගත්ත සැබෑ වෙලාව දැනගන්න production schema එකට sampled_at සහ clock status එකත් එක් කරන්න.</p><label><input type="checkbox" value="2"> මේ කොටස පුහුණු වුණා</label></section><section id="s3"><h2>Lab 1 · HTTP POST, GET සහ errors</h2><pre># Terminal A · receiver එක දුවන්න දෙන්න
+python web.py
+# Terminal B · එක reading එකක් යවන්න
+curl -i -X POST http://127.0.0.1:8000/samples -H &#x27;Content-Type: application/json&#x27; -d &#x27;{&quot;id&quot;:&quot;room1-demo-001&quot;,&quot;temp_c&quot;:28.2}&#x27;
+curl http://127.0.0.1:8000/samples</pre><p>පළමු POST එකට 201 සහ created=true. ඒ command එක ආපහු දුන්නොත් 200 සහ created=false. දැන් එකම ID එක සමඟ 29.0 දාන්න. එකම identity එකට අගයන් දෙකක් ආ නිසා 400. GET /samples දී අවසාන records ලැබෙනවා. Browser එකෙන් <a href="http://127.0.0.1:8000/">local dashboard එක</a> අරින්න.</p><pre>python gateway.py http
+python counts.py</pre><p>Simulator එක readings පහකට වෙනස් IDs හදනවා. ආරම්භයේ demo record එකක් තිබුණොත් දැන් samples 6, pending 0. දෙවැනි run එක අලුත් measurements පහක් නිසා total වැඩිවීම සාමාන්‍යයි. GET කියන එක query එකක්. POST කියන එක state වෙනස් කරන ඉල්ලීමක්. Reply එක නැතිවුණොත් device එකට server එක commit කළාද කියලා සැකයි. ඒ නිසා database key එකෙන් retry එක duplicate වීම වළක්වනවා.</p><details><summary>web.py · source බලන්න</summary><pre>import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from store import save, recent
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self, code, body, kind=&quot;application/json&quot;):
+        self.send_response(code)
+        self.send_header(&quot;Content-Type&quot;, kind)
+        self.end_headers()
+        self.wfile.write(body)
+    def do_GET(self):
+        if self.path == &quot;/&quot;:
+            return self.reply(200, Path(&quot;dashboard.html&quot;).read_bytes(), &quot;text/html; charset=utf-8&quot;)
+        if self.path == &quot;/samples&quot;:
+            return self.reply(200, json.dumps(recent()).encode())
+        self.reply(404, b&#x27;{}&#x27;)
+    def do_POST(self):
+        if self.path != &quot;/samples&quot;:
+            return self.reply(404, b&#x27;{}&#x27;)
+        try:
+            size = int(self.headers.get(&quot;Content-Length&quot;, 0))
+            if not 0 &lt; size &lt;= 2048:
+                raise ValueError(&quot;invalid body length&quot;)
+            created = save(json.loads(self.rfile.read(size)), &quot;http&quot;)
+        except (ValueError, RecursionError) as error:
+            return self.reply(400, json.dumps({&quot;error&quot;: str(error)}).encode())
+        self.reply(201 if created else 200, json.dumps({&quot;created&quot;: created}).encode())
+
+if __name__ == &quot;__main__&quot;:
+    ThreadingHTTPServer((&quot;127.0.0.1&quot;, 8000), Handler).serve_forever()
+</pre></details><details><summary>store.py · source බලන්න</summary><pre>import json
+import math
+import sqlite3
+from contextlib import closing
+from datetime import datetime, timezone
+
+def save(payload, via):
+    if not isinstance(payload, dict):
+        raise ValueError(&quot;object required&quot;)
+    event = payload.get(&quot;id&quot;)
+    value = payload.get(&quot;temp_c&quot;)
+    if not isinstance(event, str) or not 1 &lt;= len(event) &lt;= 96:
+        raise ValueError(&quot;invalid id&quot;)
+    if type(value) not in (float, int) or not -40 &lt;= value &lt;= 85 or not math.isfinite(value):
+        raise ValueError(&quot;invalid temp_c&quot;)
+    with closing(sqlite3.connect(&quot;room.db&quot;, timeout=5)) as db, db:
+        db.execute(&quot;CREATE TABLE IF NOT EXISTS samples (id TEXT PRIMARY KEY, temp_c REAL, first_via TEXT, received TEXT)&quot;)
+        changed = db.execute(&quot;INSERT OR IGNORE INTO samples VALUES (?,?,?,?)&quot;,
+            (event, value, via, datetime.now(timezone.utc).isoformat())).rowcount
+        if not changed and db.execute(&quot;SELECT temp_c FROM samples WHERE id=?&quot;, (event,)).fetchone()[0] != value:
+            raise ValueError(&quot;id reused with different data&quot;)
+        return bool(changed)
+
+def recent():
+    with closing(sqlite3.connect(&quot;room.db&quot;)) as db:
+        if not db.execute(&quot;SELECT 1 FROM sqlite_master WHERE name=&#x27;samples&#x27;&quot;).fetchone():
+            return []
+        db.row_factory = sqlite3.Row
+        return [dict(row) for row in db.execute(&quot;SELECT * FROM samples ORDER BY rowid DESC LIMIT 20&quot;)]
+</pre></details><label><input type="checkbox" value="3"> මේ කොටස පුහුණු වුණා</label></section><section id="s4"><h2>Lab 2 · MQTT topics සහ broker</h2><p>MQTT client එක broker එකට CONNECT වෙලා topic filter එකකට SUBSCRIBE කරනවා. Publisher එක topic එකට PUBLISH කරනවා. Subscriber දෙකක් සිටියා නම් දෙකටම copy එකක් ලැබෙයි. අපේ broker listener එක Mac එකේ loopback වලට පමණක් bind කරනවා. පහළ terminals වෙන වෙනම අරින්න.</p><pre># A · broker
+mosquitto -c mosquitto.conf -v
+# B · සියලු room1 messages බලන්න
+mosquitto_sub -h 127.0.0.1 -v -q 1 -t &#x27;lab/room1/#&#x27;
+# C · database recorder
+python subscriber.py
+# D · C සම්බන්ධ වූ පසුව publish කරන්න
+mosquitto_pub -h 127.0.0.1 -q 1 -t lab/room1/telemetry -m &#x27;{&quot;id&quot;:&quot;mqtt-demo-001&quot;,&quot;temp_c&quot;:27.0}&#x27;
+python gateway.py mqtt
+python counts.py</pre><p>Terminal B එකේ topic සහ JSON. C එකේ ID + created. Dashboard බලන්න HTTP web.py එකත් run කර තබන්න. Same ID/same value ආයෙත් publish කළොත් C එකේ duplicate. <code>lab/+/telemetry</code> එකේ + එක level එකක් match කරනවා. <code>lab/room1/#</code> අග ඇති # පසු සියලු levels match කරනවා. telemetry, status සහ command topics වෙන් කරන්න.</p><details><summary>subscriber.py · source බලන්න</summary><pre>import json
+from paho.mqtt import client as mqtt
+from store import save
+
+def connected(client, userdata, flags, reason, properties):
+    if not reason.is_failure:
+        client.subscribe(&quot;lab/room1/telemetry&quot;, qos=1)
+def message(client, userdata, msg):
+    try:
+        payload = json.loads(msg.payload)
+        created = save(payload, &quot;mqtt&quot;)
+        print(payload[&quot;id&quot;], &quot;created&quot; if created else &quot;duplicate&quot;, flush=True)
+    except (ValueError, RecursionError) as error:
+        print(&quot;Rejected&quot;, error, flush=True)
+
+client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=&quot;room-recorder&quot;, clean_session=False)
+client.on_connect = connected
+client.on_message = message
+client.connect(&quot;127.0.0.1&quot;, 1883)
+client.loop_forever()
+</pre></details><h3>Retained state practical</h3><pre>mosquitto_pub -h 127.0.0.1 -q 1 -r -t lab/room1/status -m online
+mosquitto_sub -h 127.0.0.1 -C 1 -v -t lab/room1/status</pre><p>Subscriber එක පසුව join වුණත් latest retained status ලැබෙයි. එය history database එකක් නොවේ. Online කියන අගය පැරණි විය හැකි නිසා last-seen වෙලාවත් තබන්න. දිගට සම්බන්ධ device එකක් සඳහා CONNECT වෙලාවේ Last Will = offline, connect වුණ පසු status = online ප්‍රකාශ කිරීම design කරන්න.</p><label><input type="checkbox" value="4"> මේ කොටස පුහුණු වුණා</label></section><section id="s5"><h2>Delivery lab · acknowledgement එක දෙන්නේ කවුද?</h2><div class="scroll"><table><tr><th>Delivery</th><th>ලැබෙන තහවුරුව</th><th>තවමත් සලකන්න ඕනෑ දේ</th></tr><tr><td>HTTP demo</td><td>Receiver DB commit පසු status 201 හෝ 200</td><td>Reply නැතිවුණොත් එකම ID එකෙන් retry කරන්න.</td></tr><tr><td>MQTT QoS 0</td><td>Protocol ACK නැහැ</td><td>High-rate, loss-tolerant data සඳහා සලකන්න.</td></tr><tr><td>MQTT QoS 1</td><td>අදාළ MQTT hop එකේ PUBACK</td><td>Duplicate හැකියි. Publisher → broker ACK එක DB commit සනාථ නොකරයි.</td></tr><tr><td>MQTT QoS 2</td><td>අදාළ MQTT delivery leg එකේ exactly-once protocol flow</td><td>Application side effects සඳහා transaction සහ identity තවම වැදගත්.</td></tr></table></div><p>මේ demo එකේ MQTT gateway එක mosquitto_pub සාර්ථක වුණාම outbox record එක ඉවත් කරනවා. Subscriber එක මුලින්ම subscribe කර තිබීම අවශ්‍යයි. Persistent session එක reconnect අතර queue කිරීමට උපකාරී වුණත් මේ demo broker config එක disk persistence enable කරලා නැහැ. Broker restart හරහා application-level delivery ඔප්පු කරන්න DB commit පසු application ACK topic එකක්, durable session සහ retry timeout යන දේ extension එකට එක් කරන්න.</p><div class="bench"><h3>HTTP retry එක අතින් බලන්න</h3><p>එක reading එක DB එකට save වෙලා response එක නැතිවුණා කියලා හිතන්න. එකම ID එකෙන් retry කර row ගණන බලන්න.</p><button id="send">Save / retry ID A</button> <button id="new">අලුත් event එක</button> <button id="reset">Reset</button><p id="result" aria-live="polite"></p></div><label><input type="checkbox" value="5"> මේ කොටස පුහුණු වුණා</label></section><section id="s6"><h2>Lab 3 · Offline outbox සහ recovery</h2><p>web.py පමණක් Ctrl+C කර නවත්වන්න. Gateway සහ receiver එකම Mac එකේ නිසා මෙය backend connection failure එකක් පුහුණු කරන lab එකක්. Gateway process එකට ලැබුණු sample එක network එකට යවන්න කලින් outbox.db එකේ commit කරනවා.</p><pre># Terminal B
+python counts.py
+python gateway.py http
+python counts.py
+# A වල නැවත receiver එක අරඹන්න
+python web.py
+# B වල
+python gateway.py http --flush
+python counts.py</pre><p>පෙර pending 0 නම් outage එකේදී pending 5ක්. Recovery පසු pending 0, samples ගණන පෙර total එකට වඩා 5ක් වැඩි. --flush අලුත් data සාදන්නේ නැහැ. HTTP සහ MQTT mode එක වෙන වෙනම queue වලින් තෝරන නිසා failed HTTP data ලබාගන්න http --flush යොදන්න. Broker down කර mqtt mode එකෙන්ත් ඒම test එක කරන්න. Mode එකේ ACK අර්ථය කලින් table එකෙන් සසඳන්න.</p><details><summary>gateway.py · source බලන්න</summary><pre>import argparse
+import json
+import sqlite3
+import subprocess
+import urllib.request
+import uuid
+
+parser = argparse.ArgumentParser()
+parser.add_argument(&quot;mode&quot;, choices=[&quot;http&quot;,&quot;mqtt&quot;])
+parser.add_argument(&quot;--port&quot;, help=&quot;ESP32 USB port&quot;)
+parser.add_argument(&quot;--flush&quot;, action=&quot;store_true&quot;, help=&quot;only retry queued events&quot;)
+args = parser.parse_args()
+db = sqlite3.connect(&quot;outbox.db&quot;)
+db.execute(&quot;CREATE TABLE IF NOT EXISTS pending (id TEXT PRIMARY KEY, mode TEXT, body TEXT)&quot;)
+
+def flush():
+    for key, body in db.execute(&quot;SELECT id,body FROM pending WHERE mode=? ORDER BY rowid&quot;, (args.mode,)).fetchall():
+        try:
+            if args.mode == &quot;http&quot;:
+                req = urllib.request.Request(&quot;http://127.0.0.1:8000/samples&quot;, body.encode(),
+                                             {&quot;Content-Type&quot;: &quot;application/json&quot;})
+                with urllib.request.urlopen(req, timeout=3) as response:
+                    response.read()
+            else:
+                subprocess.run([&quot;mosquitto_pub&quot;,&quot;-h&quot;,&quot;127.0.0.1&quot;,&quot;-q&quot;,&quot;1&quot;,&quot;-t&quot;,
+                    &quot;lab/room1/telemetry&quot;,&quot;-m&quot;,body],check=True,timeout=4)
+        except (OSError, subprocess.SubprocessError) as exc:
+            print(&quot;Kept in outbox:&quot;, exc)
+            return
+        with db:
+            db.execute(&quot;DELETE FROM pending WHERE id=?&quot;, (key,))
+        print(&quot;Sent&quot;, key)
+
+def record(value):
+    key = uuid.uuid4().hex
+    with db:
+        db.execute(&quot;INSERT INTO pending VALUES (?,?,?)&quot;,
+                   (key,args.mode,json.dumps({&quot;id&quot;:key,&quot;temp_c&quot;:value})))
+    flush()
+
+if args.flush:
+    flush()
+elif args.port:
+    import serial
+    with serial.Serial(args.port, 115200, timeout=4) as stream:
+        while True:
+            try:
+                value = float(stream.readline().decode().strip())
+            except (ValueError, UnicodeError):
+                continue
+            if -40 &lt;= value &lt;= 85:
+                record(value)
+else:
+    for value in (26.5, 27.0, 28.2, 29.0, 27.4):
+        record(value)
+</pre></details><p><b>Design review.</b> මේ serial gateway එක network retry කරන අතර USB reading එක පසුව කියවනවා. දිගු outage එකක serial buffer එක පිරිය හැකියි. Outbox එක සුරකින්නේ gateway එක දැනටමත් භාරගත් readings පමණයි. වැඩි sample rate එකකට serial reader එක වෙන් කරලා bounded queue එක, disk limit එක සහ dropped counter එකක් design කරන්න. Invalid pending payload එකකට permanent 400 එනවා නම් quarantine queue එකකට වෙන් කර පසුව records යවන්න.</p><label><input type="checkbox" value="6"> මේ කොටස පුහුණු වුණා</label></section><section id="s7"><h2>Lab 4 · සැබෑ DHT11 reading එක සම්බන්ධ කරන්න</h2><ol><li>Pin labels ඇති 3.3 V-compatible DHT11 module එකක් සඳහා power ඉවත් කර VCC → ESP32 3V3, GND → GND, DATA → GPIO21 සම්බන්ධ කරන්න. Bare sensor එකක් හෝ pull-up නැති module එකක් නම් DATA සිට 3V3 වෙත නිෂ්පාදකයා යෝජනා කරන pull-up එක යොදන්න. GPIO21 වෙනත් hardware එකක් භාවිතා කරනවා නම් ඒක වෙන් කරන්න.</li><li>Arduino IDE Library Manager එකෙන් DHT sensor library by Adafruit සහ Adafruit Unified Sensor install කරන්න. ZIP එකේ device/device.ino අරින්න. Classic ESP32 Dev Module සහ USB port තෝරා upload කරන්න.</li><li>Serial Monitor 115200 දී තත්පර 2.5කට වරක් අගයක් ලැබෙනවද බලන්න. ERR එනවා නම් power, data pin සහ sensor model නැවත බලන්න. Monitor එක වහලා Python gateway එකට port එක ලබාදෙන්න.</li></ol><pre>python -m serial.tools.list_ports
+PORT=/dev/cu.usbserial-XXXX
+python gateway.py http --port &quot;$PORT&quot;
+# Ctrl+C කර MQTT receiver සහ broker දුවන විට
+python gateway.py mqtt --port &quot;$PORT&quot;</pre><details><summary>device/device.ino · source බලන්න</summary><pre>#include &lt;DHT.h&gt;
+DHT sensor(21, DHT11);
+void setup() {
+  Serial.begin(115200);
+  sensor.begin();
+}
+void loop() {
+  float t = sensor.readTemperature();
+  if (isnan(t)) Serial.println(&quot;ERR&quot;);
+  else Serial.println(t, 1);
+  delay(2500);
+}
+</pre></details><p>Port නම list එකේ අගයෙන් මාරු කරන්න. Dashboard එකේ first_via සහ temperature දෙක බලන්න. USB sensor input එක network transmitter එකෙන් වෙන් කරලා තියෙන නිසා DHT driver එක නොවෙනස්ව HTTP/MQTT දෙකම සසඳන්න පුළුවන්. Standalone Wi-Fi node එකකට මාරු වෙද්දී Mac loopback address එක ESP32 එකට භාවිතා කළ නොහැකියි. LAN address, device authentication සහ encrypted listener/API එක සකස් කර පසුව radio transport එක එක් කරන්න.</p><label><input type="checkbox" value="7"> මේ කොටස පුහුණු වුණා</label></section><section id="s8"><h2>Deployment design · security, power සහ scale</h2><p><b>Identity.</b> Lab service එක 127.0.0.1 මතයි. HTTPS/TLS සහ MQTTS යොදන පද්ධතියක certificate chain සහ hostname verify කරන්න. එක් device එකකට වෙනම credentials දෙන්න. Topic ACL එකෙන් room1 device එකට තමන්ගේ telemetry පමණක් publish කිරීමට සහ තමන්ගේ command topic පමණක් කියවීමට ඉඩ දෙන්න. Credentials GitHub repo එකට ඇතුළත් කිරීමෙන් වළකින්න. Local anonymous broker config එක internet වෙත විවෘත කරන්න එපා.</p><p><b>Command practical design.</b> LED target state එකක් යවන JSON එකට command_id, desired_state සහ expiry දෙන්න. Device එක පෙර apply කළ command_id ආපසු ආවොත් බලපෑම නැවත නොකර ACK ලබාදෙන්න. Dashboard එකේ requested සහ device-confirmed state වෙන් කරන්න. පරණ retained “toggle” command එක reboot පසු නැවත ක්‍රියාත්මක වීමේ ගැටලුව මගහැරීමට explicit ON/OFF state එකක් භාවිතා කරන්න.</p><p><b>Power සහ bandwidth.</b> තත්පර 10කට එක් reading එකක් නම් device එකකට දවසකට 8640 records. Payload එක bytes 80 නම් application data ≈691,200 bytes/day. Headers, TLS, reconnects සහ retries එකතු වූ විට wire traffic වැඩියි. Battery device එකකට samples දහයක් batch කර යැවීම සහ වහාම alarm එකක් publish කිරීම latency/energy trade-off එකක්.</p><p><b>Observability.</b> device_id, firmware version, last_seen, queue depth, reject count, retry count සහ sampled/received timestamps වෙන වෙනම තබන්න. ඕනෑම remote firmware update design එකකට image verification, health check සහ rollback strategy එකක් ලියන්න.</p><label><input type="checkbox" value="8"> මේ කොටස පුහුණු වුණා</label></section><section id="s9"><h2>Portfolio project · Classroom Telemetry Gateway</h2><div class="scroll"><table><tr><th>Experiment</th><th>ක්‍රමය</th><th>Portfolio සාක්ෂිය</th></tr><tr><td>Transport comparison</td><td>Simulated readings පහ බැගින් modes දෙකෙන් යවන්න.</td><td>first_via සහ database counts</td></tr><tr><td>Duplicate handling</td><td>එකම ID/data HTTP සහ MQTT මඟින් ලබාදෙන්න.</td><td>Row එකක්, duplicate log</td></tr><tr><td>Outage</td><td>Receiver නවතා samples පහක්, restart, flush.</td><td>Before/during/after queue counts</td></tr><tr><td>Sensor validation</td><td>Physical room measurements 10ක් record කරන්න.</td><td>Wiring photo, readings සහ receive time</td></tr><tr><td>Bad payload</td><td>එකම ID සමඟ වෙනස් value එකක් POST කරන්න.</td><td>HTTP 400, මුල් sample එක වෙනස් වී නැති බව</td></tr></table></div><p>README එකට architecture එක, pin map, run commands, fault එකක log, සත්‍ය results table එක සහ තත්පර 60ක demo එක දාන්න. Demo එකේ receiver එක වහලා pending වැඩිවීම පෙන්වන්න. නැවත open කර flush කළාම dashboard එකට නැවත ලැබුණු readings ගණන පෙන්වන්න. ඊළඟ challenge එකට device-side persistent sequence, high-temperature alert subscriber සහ පසුගිය පැයේ data query එක ලියන්න.</p><details><summary>ගැටලුවක් ආවොත්</summary><p>Connection refused → broker/server process එක සහ port එක බලන්න. Address already in use → දැනට දුවන instance එක හඳුනාගන්න. Subscriber හිස් → topic spelling, # filter සහ publish කිරීමට පෙර subscription එක සූදානම්ද බලන්න. Port busy → Arduino Serial Monitor වහන්න. DB එක වෙනස් වගේ නම් සියලු terminals එකම iot-room directory එකේද pwd මඟින් බලන්න.</p></details><p>නිල කියවීම් · <a href="https://mqtt.org/mqtt-specification/">MQTT specification</a> · <a href="https://mosquitto.org/documentation/authentication-methods/">Mosquitto authentication</a> · <a href="https://eclipse.dev/paho/files/paho.mqtt.python/html/client.html">Paho Python client</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110">HTTP semantics</a> · <a href="https://datatracker.ietf.org/doc/html/rfc7252">CoAP RFC 7252</a></p><label><input type="checkbox" value="9"> මේ කොටස පුහුණු වුණා</label></section></div></main><script>
+const $=id=>document.getElementById(id);let sequence=1,ids=new Set();function result(msg){$('result').textContent=msg+' · current ID '+sequence+' · database rows '+ids.size}$('send').onclick=()=>{let exists=ids.has(sequence);ids.add(sequence);result(exists?'200 duplicate':'201 created')};$('new').onclick=()=>{sequence++;result('Ready')};$('reset').onclick=()=>{ids.clear();sequence=1;result('Ready')};result('Ready');const checks=[...document.querySelectorAll('input')];function draw(){const n=checks.filter(b=>b.checked).length;$('bar').max=checks.length;$('bar').value=n;$('score').textContent=n+' / '+checks.length}for(const c of checks){const k='iot-field-lab-v1-'+c.value;try{c.checked=localStorage.getItem(k)==='1'}catch{}c.onchange=()=>{draw();try{localStorage.setItem(k,c.checked?'1':'0')}catch{}}}draw()</script><div style="position:fixed;bottom:10px;left:9px;z-index:2147483647;background:#152442;border-radius:25px;padding:9px;box-shadow:0 2px 9px #0003"><a style="color:white;font:600 14px Arial;text-decoration:none;padding:7px" href="../index.html">All guides</a><a style="color:white;font:600 14px Arial;text-decoration:none;padding:7px" href="../roadmap.html">Roadmap</a></div></html>

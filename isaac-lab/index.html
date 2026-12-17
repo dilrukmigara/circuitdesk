@@ -1,0 +1,161 @@
+<!doctype html><html lang="si"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Isaac Lab • සිංහල වැඩපොත</title><style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:#172e31;background:#f4f3ed;font:17px/1.85 system-ui,"Noto Sans Sinhala",sans-serif}header{background:#123d40;color:#fff;padding:4rem max(6vw,24px)}header small{color:#a3e7be;letter-spacing:.13em}h1{font-size:clamp(34px,6vw,65px);line-height:1.3;margin:14px 0}header p{max-width:680px}main{max-width:900px;margin:auto;padding:20px}section,nav{background:white;border:1px solid #d7ded7;border-radius:16px;padding:clamp(17px,4vw,36px);margin:20px 0}h2{line-height:1.5;margin-top:0;color:#075750}h3{margin:24px 0 4px}pre{background:#142e32;color:#dbf5e6;padding:16px;border-radius:10px;overflow:auto;font:14px/1.6 monospace}button{cursor:pointer;background:#00695c;color:white;border:0;border-radius:8px;padding:9px 14px;font:inherit}a{color:#00665e}nav a{display:block}details{margin:12px 0}summary{cursor:pointer;color:#00665e}label{display:block;margin:12px 0}canvas{display:block;width:100%;height:auto;background:#102f36;border-radius:12px}input[type=range]{width:min(300px,85%)}output{font-family:monospace}li{margin:7px 0}.check{border-top:1px solid #ddd;padding-top:14px;font-size:.91em}footer{text-align:center;padding:20px}code{overflow-wrap:anywhere}</style><header><small>ROBOTICS / සිංහල වැඩපොත</small><h1>Isaac Lab මුල සිට</h1><p>රූපයක රතු බෝලයක් හඳුනාගෙන ඒ දෙසට හැරෙන කැමරාවක් හදමු. මුල් පාඩමට මේ පිටුව සහ ඔයාගේ MacBook එක ඇති.</p></header><main><nav><b>පාඩම්</b><a href="#s1">01　පළමු දවස සහ ඉගෙනුම් සැලැස්ම</a><a href="#s2">02　Simulation එකක ඇතුළේ වෙන්නේ මොකක්ද?</a><a href="#s3">03　Mac එකෙන් පළමු tracking පරීක්ෂණය</a><a href="#s4">04　Ubuntu GPU පරිසරය සකස් කිරීම</a><a href="#s5">05　පළමු robot එක සහ reinforcement learning</a><a href="#s6">06　කැමරා mount එක ගොඩනැගීම</a><a href="#s7">07　රූපයෙන් motor command එකක් ලබාගැනීම</a><a href="#s8">08　Project එක run කිරීම සහ දෝෂ සෙවීම</a><a href="#s9">09　අවසාන පරීක්ෂණය සහ portfolio එක</a><p id="count"></p></nav><section id="s1"><h2>01　පළමු දවස සහ ඉගෙනුම් සැලැස්ම</h2><p>අවසානයේ ඔයාට ලැබෙන්නේ links තුනක්, motor joints දෙකක් සහ RGB camera එකක් තියෙන virtual mount එකක්. රතු බෝලය එහා මෙහා යද්දී mount එක හැරෙනවා. හැම frame එකකටම බෝලය පෙනුණාද සහ රූපයේ මැදින් කොපමණ ඈත් වුණාද කියලා CSV ගොනුවක ලියනවා.</p><p><b>අද විනාඩි 30ක්</b> — පාඩම් 2 සහ 3 කියවලා slider එකෙන් අත්හදා බලන්න. ඉලක්කය තමයි error එකේ ලකුණ සහ ප්‍රමාණය තේරුම් ගැනීම. GPU machine එකක් ලැබුණු දවසට පාඩම 4 පටන් ගන්න.</p><p><b>සතියට පැය 4–6ක් වෙන් කරන සැලැස්ම</b> — සතිය 1 රූප ඛණ්ඩාංක සහ browser අභ්‍යාසය. සතිය 2 setup සහ Cartpole. සතිය 3 links, joints සහ step test. සතිය 4 camera සහ වර්ණ හඳුනාගැනීම. සතිය 5 controller එක tune කිරීම. සතිය 6 වේග තුනකින් මැනීම සහ demo එක. එක් පාඩමක පරීක්ෂණය හරි ගියාම ඊළඟ එකට යන්න.</p><label class="check"><input type="checkbox" data-n="1"> මේ පාඩමේ අභ්‍යාසය අවසන් කළා</label></section><section id="s2"><h2>02　Simulation එකක ඇතුළේ වෙන්නේ මොකක්ද?</h2><p>ඔයාගේ ESP32 setup එකේ motor එකට command එකක් දීලා shaft එක හැරෙන හැටි ඇස් දෙකෙන් බලන්න පුළුවන්. Simulation එකේ computer එක ඒ චලනය කුඩා කාල පියවරවලින් ගණනය කරනවා. තත්පරයට පියවර 60ක් ගත්තොත් එක් පියවරක කාලය dt = 1/60 s. වේගය 30°/s නම් ඒ පියවරේදී ආසන්නව 0.5° හැරෙනවා.</p><p><b>Isaac Sim</b> virtual ලෝකය, physics සහ camera රූප සපයනවා. <b>Isaac Lab</b> Python මගින් robot, sensor, experiment සහ training සකස් කරන්න උපකාරී වෙනවා. <b>Scene</b> කියන්නේ එකම ලෝකයක තිබෙන objects එකතුව. <b>State</b> කියන්නේ දැනට ඇති පිහිටීම් හා වේග. <b>Reset</b> කළාම අලුත් උත්සාහය මුලින් පටන් ගන්නවා.</p><p><b>Rigid body</b> එකක හැඩය චලනය අතරතුර වෙනස් වෙන්නේ නැහැ. ඒකේ mass එකෙන් තල්ලුවකට ලැබෙන ත්වරණයත්, inertia එකෙන් හරවන්න කොපමණ torque අවශ්‍යද කියන එකත් බලපානවා. Joint එක body දෙකකට එකිනෙකට සාපේක්ෂව කළ හැකි චලනය සීමා කරනවා. මේ එකතුව articulation එකක්.</p><details><summary>Motor එකට 10° යන්න කිව්වාම ඒ මොහොතේම angle එක 10° වෙයිද? — පිළිතුර බලන්න</summary><p>Command එක ඉලක්කයක්. සැබෑ simulated angle එක වෙනම කියවන්න. බර, actuator බලය සහ damping නිසා ඉලක්කයට ළඟා වෙන්න කාලයක් යනවා.</p></details><label class="check"><input type="checkbox" data-n="2"> මේ පාඩමේ අභ්‍යාසය අවසන් කළා</label></section><section id="s3"><h2>03　Mac එකෙන් පළමු tracking පරීක්ෂණය</h2><p>මේක තනි අක්ෂයක සරල feedback model එකක්. රතු තිත target එක. සුදු මැද ලකුණ camera එක බලාගෙන ඉන්න තැන. Slider එකෙන් target එක දකුණට ගෙනියන්න. පාලනය සක්‍රිය කළාම camera එක හැරෙන නිසා රූපයේ රතු තිත ආපහු මැදට එන හැටි බලන්න.</p><canvas id="cv" width="640" height="190" aria-label="Tracking experiment"></canvas><label>Target පිහිටීම <input id="pos" type="range" min="-240" max="240" value="145"></label><label>Controller gain <input id="gain" type="range" min="0" max="8" value="2" step=".5"></label><button id="run">පාලනය සක්‍රිය කරන්න</button> <button id="reset">මුලට ගන්න</button><p><output id="read"></output></p><p>මුලට අරගෙන gain = 0 දාලා control සක්‍රිය කරන්න. තිත එකම තැන ඉන්න හේතුව ලියන්න. දැන් gain = 2 දාලා බලන්න. නැවත මුලට ගෙන gain = 6 දීලා මැදට එන්න ගන්න කාලය සසඳන්න. සැබෑ mount එකේ inertia සහ sensor ප්‍රමාදයත් තියෙන නිසා මේ browser ප්‍රතිඵලය එලෙසම ලැබෙයි කියලා උපකල්පනය කරන්න එපා.</p><details><summary>පළල 640ක රූපයක ඉලක්කය x = 470 නම් මැදින් කොච්චර දුරද? — පිළිතුර බලන්න</summary><p>මැද ආසන්නව 320. ඒ නිසා 470 − 320 = +150 px. ඉලක්කය දකුණු පැත්තේ. වම් පැත්තට ගියාම error එක ඍණ වෙනවා.</p></details><label class="check"><input type="checkbox" data-n="3"> මේ පාඩමේ අභ්‍යාසය අවසන් කළා</label></section><section id="s4"><h2>04　Ubuntu GPU පරිසරය සකස් කිරීම</h2><p>මේ පොතේ සියලු GPU exercises සඳහා එකම පරිසරය තෝරාගෙන තියෙනවා — <b>Ubuntu x86_64, Isaac Lab 2.3.2, Isaac Sim 5.1.0, Python 3.11</b>. පෙර roadmap එකේ 3.0 Newton commands වෙනත් release එකකට අදාළයි. මෙහි RGB camera සහ URDF project එක කරන්න පහළ commands පිළිවෙළට භාවිතා කරන්න.</p><p>1. Campus lab එකක හෝ cloud එකක Isaac Sim 5.1 සඳහා ගැළපෙන NVIDIA RTX workstation එකක් සහ remote desktop එකක් ලබාගන්න. Mac එකෙන් ඒ desktop එකට පිවිසෙන්න. Ubuntu desktop එකේ Terminal අරින්න. මෙතැන් සිට commands ගහන්නේ එතැන. මුලින් GPU නම සහ driver එක බලලා පහළ NVIDIA requirements එක්ක සසඳන්න. Remote desktop එකෙන් GUI පේන නිසා script එකේ camera සහ scene දෙක වෙන්කර බලන්න පහසුයි.</p><pre><code>nvidia-smi
+git --version
+python3.11 --version</code></pre><p>2. Python 3.11 සහ venv පහසුකම තියෙන machine එකක වෙනම environment එකක් හදන්න. venv එක මේ project එකේ Python packages තබාගන්න folder එකයි. Terminal අලුතින් ඇරියොත් නැවත source command එක දෙන්න.</p><pre><code>python3.11 -m venv ~/isaac-study
+source ~/isaac-study/bin/activate
+python -m pip install --upgrade pip
+python -m pip install torch==2.7.0 torchvision==0.22.0 --index-url https://download.pytorch.org/whl/cu128
+python -m pip install &quot;isaacsim[all,extscache]==5.1.0&quot; --extra-index-url https://pypi.nvidia.com</code></pre><p>3. Git clone කළාම examples සහ training scripts එක්ක repo එක ලැබෙනවා. Installation එකට ඉඩ සහ download කාලය දෙන්න. පළමු launch එකේ NVIDIA terms පෙන්වුවොත් කියවලා ඉදිරියට යන්න.</p><pre><code>cd ~
+git clone --branch v2.3.2 --depth 1 https://github.com/isaac-sim/IsaacLab.git
+cd ~/IsaacLab
+./isaaclab.sh -i rsl_rl
+python -c &quot;import torch; print(torch.cuda.is_available())&quot;
+./isaaclab.sh -p scripts/tutorials/00_sim/create_empty.py</code></pre><p>4. True සහ simulator window එක දැක්කාම setup checkpoint එක සාර්ථකයි. හිස් scene එකක් තමයි බලාපොරොත්තු වෙන්නේ. Terminal එකේ Ctrl+C දී නවත්වන්න. GPU නොපෙනේ නම් driver හෝ remote GPU allocation එක පරීක්ෂා කරලා ඉන්පසු ඉදිරියට යන්න.</p><label class="check"><input type="checkbox" data-n="4"> මේ පාඩමේ අභ්‍යාසය අවසන් කළා</label></section><section id="s5"><h2>05　පළමු robot එක සහ reinforcement learning</h2><p>Cartpole එකේ cart එකට තල්ලුවක් දීලා කෝටුව කෙළින් තියාගන්නවා. Observation එකට cart එකේ පිහිටීම සහ කෝටුවේ කෝණය වගේ අගයන් ලැබෙනවා. Action එක තල්ලුව. Reward කියන්නේ ගත් ක්‍රියාවෙන් ඉලක්කයට ළඟා වුණු තරම කියන ලකුණ. Policy එක observation එක අනුව ඊළඟ action එක තෝරනවා. Episode එක වැටීමක් හෝ කාල සීමාවකින් ඉවර වෙන එක් උත්සාහයක්.</p><pre><code>cd ~/IsaacLab
+./isaaclab.sh -p scripts/environments/zero_agent.py --task Isaac-Cartpole-v0 --num_envs 1
+# Stop with Ctrl+C before the next experiment
+./isaaclab.sh -p scripts/environments/random_agent.py --task Isaac-Cartpole-v0 --num_envs 1</code></pre><p>Zero run එකේ තල්ලුව ශූන්‍යයි. Random run එකේ දිශාව වෙනස් වෙනවා. දෙකේම කෝටුව කෙළින් තබන කාලය ලියන්න. දැන් එකම task එකේ පිටපත් 64කින් training කරමු. Headless කියන්නේ simulator window එක අරින්නේ නැතිව run කිරීම. Checkpoint එකේ train කළ policy එක save වෙනවා.</p><pre><code>python scripts/reinforcement_learning/rsl_rl/train.py --task Isaac-Cartpole-v0 --num_envs 64 --headless --max_iterations 100
+python scripts/reinforcement_learning/rsl_rl/play.py --task Isaac-Cartpole-v0 --num_envs 1</code></pre><p>Play කරලා වෙන වෙනම reset 10කදී කෝටුව වැටෙන වාර ගණන බලන්න. මේක RL ඉගෙනගන්න අභ්‍යාසය. පහළ camera project එකේදී ඔයාම feedback නීතිය ලියන නිසා training අවසන් වෙනකම් ඒක පටන් ගන්න බලාගෙන ඉන්න අවශ්‍ය නැහැ.</p><label class="check"><input type="checkbox" data-n="5"> මේ පාඩමේ අභ්‍යාසය අවසන් කළා</label></section><section id="s6"><h2>06　කැමරා mount එක ගොඩනැගීම</h2><p>Robot එකේ පතුල <b>base</b>. ඒක ලෝකයට සවි කරලා තියෙනවා. Base එක උඩ <b>turret</b> එක Z අක්ෂය වටේ හැරෙනවා. ඒක pan. Turret එකට සවි කළ <b>head</b> එක ඉහළට සහ පහළට ඇලවෙනවා. ඒක tilt. Camera එක head එකේ දරුවෙක් විදිහට සවි කළාම head එක හැරෙන හැම වාරෙම camera එකත් හැරෙනවා.</p><p>URDF කියන්නේ links, joints, ඒවායේ axes, dimensions, mass සහ limits ලියන XML ගොනුවක්. මේ model එක මීටර් සහ radians භාවිතා කරනවා. 180° = π radians. Pan සීමාව ±1.4 rad (ආසන්නව ±80°), tilt ±0.7 rad (±40°). +X ඉදිරිය, +Y වම, +Z ඉහළ. Tilt axis එක −Y නිසා ධන tilt එකෙන් කැමරාව ඉහළ බලනවා.</p><p>1. Ubuntu machine එකේ පහළ folder එක හදන්න. 2. මේ පිටුව Ubuntu remote desktop එකේත් විවෘත කරලා පහළ ගොනු තුන බාගන්න. Mac එකට බාගත්තා නම් remote desktop file transfer එකෙන් Ubuntu වෙත යවන්න. 3. ගොනු තුනම එකම folder එකට දාන්න. නමට අමතර .txt එකතු වෙලා නැති බව ls එකෙන් බලන්න.</p><pre><code>mkdir -p ~/pan-tilt
+cd ~/pan-tilt
+ls</code></pre><p><button data-file="mount.urdf">mount.urdf ↓</button></p><details><summary>ගොනුවේ code බලන්න</summary><pre id="mount.urdf">&lt;robot name=&quot;mount&quot;&gt;
+&lt;link name=&quot;base&quot;&gt;&lt;inertial&gt;&lt;mass value=&quot;0.2&quot;/&gt;&lt;inertia ixx=&quot;0.001&quot; iyy=&quot;0.001&quot; izz=&quot;0.001&quot; ixy=&quot;0&quot; ixz=&quot;0&quot; iyz=&quot;0&quot;/&gt;&lt;/inertial&gt;&lt;visual&gt;&lt;geometry&gt;&lt;box size=&quot;.20 .18 .08&quot;/&gt;&lt;/geometry&gt;&lt;/visual&gt;&lt;collision&gt;&lt;geometry&gt;&lt;box size=&quot;.20 .18 .08&quot;/&gt;&lt;/geometry&gt;&lt;/collision&gt;&lt;/link&gt;
+&lt;link name=&quot;turret&quot;&gt;&lt;inertial&gt;&lt;mass value=&quot;0.2&quot;/&gt;&lt;inertia ixx=&quot;0.001&quot; iyy=&quot;0.001&quot; izz=&quot;0.001&quot; ixy=&quot;0&quot; ixz=&quot;0&quot; iyz=&quot;0&quot;/&gt;&lt;/inertial&gt;&lt;visual&gt;&lt;geometry&gt;&lt;box size=&quot;.12 .12 .09&quot;/&gt;&lt;/geometry&gt;&lt;/visual&gt;&lt;collision&gt;&lt;geometry&gt;&lt;box size=&quot;.12 .12 .09&quot;/&gt;&lt;/geometry&gt;&lt;/collision&gt;&lt;/link&gt;
+&lt;link name=&quot;head&quot;&gt;&lt;inertial&gt;&lt;mass value=&quot;0.2&quot;/&gt;&lt;inertia ixx=&quot;0.001&quot; iyy=&quot;0.001&quot; izz=&quot;0.001&quot; ixy=&quot;0&quot; ixz=&quot;0&quot; iyz=&quot;0&quot;/&gt;&lt;/inertial&gt;&lt;visual&gt;&lt;geometry&gt;&lt;box size=&quot;.14 .09 .07&quot;/&gt;&lt;/geometry&gt;&lt;/visual&gt;&lt;collision&gt;&lt;geometry&gt;&lt;box size=&quot;.14 .09 .07&quot;/&gt;&lt;/geometry&gt;&lt;/collision&gt;&lt;/link&gt;
+&lt;joint name=&quot;pan&quot; type=&quot;revolute&quot;&gt;&lt;parent link=&quot;base&quot;/&gt;&lt;child link=&quot;turret&quot;/&gt;&lt;origin xyz=&quot;0 0 .16&quot;/&gt;&lt;axis xyz=&quot;0 0 1&quot;/&gt;&lt;limit lower=&quot;-1.4&quot; upper=&quot;1.4&quot; effort=&quot;10&quot; velocity=&quot;4&quot;/&gt;&lt;/joint&gt;
+&lt;joint name=&quot;tilt&quot; type=&quot;revolute&quot;&gt;&lt;parent link=&quot;turret&quot;/&gt;&lt;child link=&quot;head&quot;/&gt;&lt;origin xyz=&quot;0 0 .14&quot;/&gt;&lt;axis xyz=&quot;0 -1 0&quot;/&gt;&lt;limit lower=&quot;-.7&quot; upper=&quot;.7&quot; effort=&quot;10&quot; velocity=&quot;4&quot;/&gt;&lt;/joint&gt;
+&lt;/robot&gt;</pre></details><p><button data-file="tracker.py">tracker.py ↓</button></p><details><summary>ගොනුවේ code බලන්න</summary><pre id="tracker.py">&quot;&quot;&quot;Isaac Lab 2.3.2. Place mount.urdf next to this script.&quot;&quot;&quot;
+import argparse
+from pathlib import Path
+from isaaclab.app import AppLauncher
+
+parser = argparse.ArgumentParser()
+parser.add_argument(&quot;--mode&quot;, choices=[&quot;hold&quot;, &quot;step&quot;, &quot;truth&quot;, &quot;vision&quot;], default=&quot;vision&quot;)
+parser.add_argument(&quot;--speed&quot;, type=float, default=1.0)
+parser.add_argument(&quot;--gain&quot;, type=float, default=3.0)
+parser.add_argument(&quot;--seconds&quot;, type=float, default=20.0)
+AppLauncher.add_app_launcher_args(parser)
+args = parser.parse_args()
+args.enable_cameras = True
+launcher = AppLauncher(args)
+app = launcher.app
+
+import csv
+import math
+import numpy as np
+import torch
+import isaaclab.sim as sim
+from isaaclab.actuators import ImplicitActuatorCfg
+from isaaclab.assets import Articulation, ArticulationCfg
+from isaaclab.sensors import Camera, CameraCfg
+from pxr import Gf, UsdGeom
+import omni.usd
+
+dt = 1 / 60
+world = sim.SimulationContext(sim.SimulationCfg(dt=dt, device=args.device))
+world.set_camera_view((2.6, -3, 1.7), (0.7, 0, 0.35))
+light = sim.DomeLightCfg(intensity=1600)
+light.func(&quot;/World/Light&quot;, light)
+model = Path(__file__).with_name(&quot;mount.urdf&quot;).resolve()
+rig = Articulation(ArticulationCfg(
+    prim_path=&quot;/World/Rig&quot;,
+    spawn=sim.UrdfFileCfg(asset_path=str(model), fix_base=True,
+        joint_drive=sim.UrdfConverterCfg.JointDriveCfg(
+            gains=sim.UrdfConverterCfg.JointDriveCfg.PDGainsCfg(stiffness=8.0, damping=1.0))),
+    actuators={&quot;motors&quot;: ImplicitActuatorCfg(joint_names_expr=[&quot;pan&quot;, &quot;tilt&quot;],
+        stiffness=8.0, damping=1.0)}))
+# URDF importers can change the link hierarchy. Locate the actual head prim.
+stage = omni.usd.get_context().get_stage()
+heads = [p for p in stage.Traverse() if str(p.GetPath()).startswith(&quot;/World/Rig/&quot;)
+         and p.GetName() == &quot;head&quot;]
+if len(heads) != 1:
+    raise RuntimeError(&quot;Expected exactly one head link under /World/Rig&quot;)
+cam = Camera(CameraCfg(prim_path=str(heads[0].GetPath()) + &quot;/Eye&quot;,
+    height=120, width=160, data_types=[&quot;rgb&quot;], update_period=0,
+    offset=CameraCfg.OffsetCfg(pos=(0.09,0,0), rot=(1,0,0,0), convention=&quot;world&quot;),
+    spawn=sim.PinholeCameraCfg(focal_length=12, horizontal_aperture=20,
+                              clipping_range=(0.02,20))))
+ball = sim.SphereCfg(radius=0.07, visual_material=sim.PreviewSurfaceCfg(
+    diffuse_color=(1,0,0), emissive_color=(1,0,0)))
+prim = ball.func(&quot;/World/Target&quot;, ball, translation=(2,0,0.3))
+move = next(op for op in UsdGeom.Xformable(prim).GetOrderedXformOps()
+            if op.GetOpType() == UsdGeom.XformOp.TypeTranslate)
+world.reset()
+pan = rig.find_joints(&quot;pan&quot;)[0][0]
+tilt = rig.find_joints(&quot;tilt&quot;)[0][0]
+command = rig.data.default_joint_pos.clone()
+out = Path(f&quot;tracking_{args.mode}_{args.speed:g}_{args.gain:g}.csv&quot;)
+with out.open(&quot;w&quot;, newline=&quot;&quot;) as stream:
+    log = csv.writer(stream)
+    log.writerow([&quot;time&quot;,&quot;visible&quot;,&quot;error_x_px&quot;,&quot;error_y_px&quot;,&quot;pan_deg&quot;,&quot;tilt_deg&quot;])
+    for step in range(round(args.seconds / dt)):
+        if not app.is_running():
+            break
+        t = step * dt
+        y = 0.55 * math.sin(args.speed*t)
+        z = 0.30 + 0.28 * math.sin(0.7*args.speed*t)
+        move.Set(Gf.Vec3d(2,y,z))
+        rig.set_joint_position_target(command)
+        rig.write_data_to_sim()
+        world.step()
+        rig.update(dt)
+        cam.update(dt)
+        rgb = cam.data.output[&quot;rgb&quot;][0,:,:,:3].cpu().numpy().astype(float)
+        r,g,b = rgb.transpose(2,0,1)
+        rows,cols = np.where((r &gt; 65) &amp; (r &gt; 1.5*g+10) &amp; (r &gt; 1.5*b+10))
+        visible = len(cols) &gt;= 4
+        ex = cols.mean()-79.5 if visible else float(&quot;nan&quot;)
+        ey = rows.mean()-59.5 if visible else float(&quot;nan&quot;)
+        if args.mode == &quot;step&quot;:
+            command[0,pan] = math.radians(15) if t &gt;= 2 else 0
+        elif args.mode == &quot;truth&quot;:
+            command[0,pan] = math.atan2(y,2)
+            command[0,tilt] = math.atan2(z-0.30, math.hypot(2,y))
+        elif args.mode == &quot;vision&quot; and visible:
+            # World +Y is left. Image columns grow right and rows grow down.
+            command[0,pan] -= args.gain * dt * math.atan(ex/96)
+            command[0,tilt] -= args.gain * dt * math.atan(ey/96)
+        command[0,pan].clamp_(-1.4,1.4)
+        command[0,tilt].clamp_(-0.7,0.7)
+        angles = torch.rad2deg(rig.data.joint_pos[0]).tolist()
+        log.writerow([t,int(visible),ex,ey,angles[pan],angles[tilt]])
+        if step % 60 == 0:
+            print(f&quot;t={t:.1f} visible={visible} error=({ex:.1f},{ey:.1f})&quot;)
+print(out.resolve())
+app.close()
+</pre></details><p><button data-file="evaluate.py">evaluate.py ↓</button></p><details><summary>ගොනුවේ code බලන්න</summary><pre id="evaluate.py">import csv
+import math
+import sys
+from pathlib import Path
+
+for name in sys.argv[1:]:
+    with Path(name).open() as stream:
+        rows = [r for r in csv.DictReader(stream) if float(r[&quot;time&quot;]) &gt;= 2]
+    errors = [math.hypot(float(r[&quot;error_x_px&quot;]), float(r[&quot;error_y_px&quot;]))
+              for r in rows if r[&quot;visible&quot;] == &quot;1&quot;]
+    avg = f&quot;{sum(errors)/len(errors):.2f} px&quot; if errors else &quot;no detections&quot;
+    print(name, &quot;mean error:&quot;, avg, &quot;visible:&quot;, f&quot;{len(errors)}/{len(rows)}&quot;)
+</pre></details><p>mount.urdf විවෘත කරලා pan joint එකේ parent සහ child හොයන්න. tracker.py එක URDF එක import කරලා actuators දෙක, virtual camera එක, ආලෝකය සහ බෝලය එකම scene එකේ හදනවා. evaluate.py එක සම්පූර්ණ run එකේ දත්ත කියවනවා.</p><label class="check"><input type="checkbox" data-n="6"> මේ පාඩමේ අභ්‍යාසය අවසන් කළා</label></section><section id="s7"><h2>07　රූපයෙන් motor command එකක් ලබාගැනීම</h2><p>Camera එකෙන් එන්නේ පළල 160, උස 120 pixels තියෙන RGB රූපයක්. එක් pixel එකකට රතු, කොළ, නිල් අග තුනක් ලැබෙනවා. රතු අගය අනික් දෙකට වඩා වැඩි pixels තෝරලා ඒවායේ column සහ row සාමාන්‍ය ගත්තාම බෝලයේ මැද ලැබෙනවා. මේ controlled scene එකේ රතු object එකක් විතරක් තියෙන නිසා මුලින්ම neural network එකක් පුහුණු කරන්න ඕනෑ නැහැ.</p><p>උදාහරණයක් ලෙස බෝලයේ මැද (100, 50) නම් රූප මැද (79.5, 59.5) අඩු කළාම error (20.5, −9.5) px. බෝලය දකුණට සහ ඉහළට වෙන්නයි තියෙන්නේ. Camera එක දකුණට සහ ඉහළට හැරෙන්න ඕනෑ. අපේ axes අනුව pan command අඩු කරනවා, tilt command වැඩි කරනවා.</p><p>P controller එක error එක ලොකු වෙද්දී වැඩි වේගයකින් හරවනවා. මෙහි focal length එක pixels වලින් 12/20 × 160 = 96. atan(error/96) මගින් pixel error එක ආසන්න angular error එකකට හැරෙනවා. Gain × angular error × dt එක joint target එකට එක් කරන හෝ අඩු කරන කුඩා කෝණ වෙනස. පහළ මට්ටමේ actuator එක stiffness සහ damping භාවිතා කරලා එම target එකට joint එක ගෙනියනවා.</p><p>දෘශ්‍ය පියවර හතර අනුගමනය කරන්න — රූපය ගන්න → රතු pixels හඳුනාගන්න → මැදට ඇති error එක ගණනය කරන්න → joints දෙකට අලුත් target දෙන්න. රතු pixels හතරකට වඩා අඩු නම් detection එක අත්හැර අවසන් command එක තබාගන්නවා. නැතිවූ target එකක් image centre එකේ තියෙනවා කියලා ගණන් ගන්නේ නැහැ.</p><details><summary>World position එකෙන් tracking හොඳයි, camera tracking දුර්වලයි නම් මුලින් බලන්නේ කොහෙද? — පිළිතුර බලන්න</summary><p>Motor දෙක දැනටමත් හැරෙන නිසා මුලින් detection, image axes සහ controller sign බලන්න. visible සහ error columns දෙකෙන් මේ පියවර වෙන්කර හඳුනාගන්න පුළුවන්.</p></details><label class="check"><input type="checkbox" data-n="7"> මේ පාඩමේ අභ්‍යාසය අවසන් කළා</label></section><section id="s8"><h2>08　Project එක run කිරීම සහ දෝෂ සෙවීම</h2><p>Environment එක activate කර project folder එකේ සිට commands එකින් එක run කරන්න. සෑම run එකක්ම පෙරනිමියෙන් simulated තත්පර 20කින් ඉවර වෙනවා. තිරයේ දකින scene එක පිටත viewpoint එකයි. Error ගණනය කරන්නේ head එකට සවි කළ වෙනම RGB camera එකෙන්.</p><pre><code>source ~/isaac-study/bin/activate
+cd ~/pan-tilt
+python tracker.py --mode hold
+python tracker.py --mode step
+python tracker.py --mode truth
+python tracker.py --mode vision</code></pre><p><b>hold</b> — mount එක මැද තබාගෙන බෝලය හෙලවෙනවා. Error එක වෙනස් විය යුතුයි. <b>step</b> — තත්පර දෙකෙන් pan target එක 15° වෙනවා. CSV එකේ pan_deg ක්‍රමයෙන් 15ට ළඟා වෙනවද බලන්න. Tilt ආසන්නව ශූන්‍ය විය යුතුයි.</p><p><b>truth</b> — බෝලයේ simulator coordinates දන්නවා කියලා angles සෘජුව ගණනය කරනවා. මේක camera detection එකට ස්වාධීන reference එකක්. <b>vision</b> — බෝලයේ සැබෑ coordinates controller එකට දෙන්නේ නැහැ. RGB image එකේ error එකෙන් command ගණනය කරනවා. Run දෙකේ visible සහ error සසඳන්න.</p><h3>හිරවුණොත් පළමුව බලන්න</h3><p><b>ModuleNotFoundError</b> — which python ගහලා ~/isaac-study ඇතුළේ interpreter එකද බලන්න. <b>mount.urdf missing</b> — tracker.py සහ URDF එක පැත්තෙන් පැත්තේද බලන්න. <b>Window/graphics error</b> — remote desktop එකේ empty scene එක මුලින් පරීක්ෂා කරන්න. Training headless වැඩ කිරීම camera rendering වලට වෙනම සාක්ෂියක් අවශ්‍ය කරනවා.</p><p><b>visible=0 හැම විටම</b> — hold run එකේ ආරම්භයේ target එක (2,0,0.30), head එක +X දෙස සහ camera clipping range එක පරීක්ෂා කරන්න. රූපය පරීක්ෂා කරන්න tracker.py හි rgb = ... පේළියට පස්සේ පහළ පේළි එකම indentation එකෙන් දාන්න. ලියවෙන frame.ppm රූපය Ubuntu image viewer එකෙන් අරින්න.</p><pre><code>        if step == 60:
+            Path(&quot;frame.ppm&quot;).write_bytes(b&quot;P6\n160 120\n255\n&quot; + rgb.astype(&quot;uint8&quot;).tobytes())</code></pre><p><b>Joint එක සීමාවට ගිහින් හිරවෙයි</b> — step test එකෙන් axis දිශාව බලන්න. එක අක්ෂයක් විතරක් හෙලවලා කුඩා positive error එකට පස්සේ error අඩු වෙනවද බලන්න. <b>දෙපැත්තට ගැස්සෙයි</b> — --gain 1.5 දීලා නැවත run කරන්න. එක වරකට එක පරාමිතියක් විතරක් වෙනස් කරන්න.</p><label class="check"><input type="checkbox" data-n="8"> මේ පාඩමේ අභ්‍යාසය අවසන් කළා</label></section><section id="s9"><h2>09　අවසාන පරීක්ෂණය සහ portfolio එක</h2><p>එකම lighting, camera resolution, gain සහ කාලය තියාගෙන target speed විතරක් වෙනස් කරන්න. එක් එක් වේගයට පාලනය ක්‍රියා විරහිත hold run එකක් සහ vision run එකක් ගන්න. එකම settings නැවත run කළොත් CSV නම එකම නිසා කලින් ප්‍රතිඵල තබාගන්න වෙනත් folder එකකට පිටපත් කරන්න.</p><pre><code>for speed in 0.5 1 2; do
+  python tracker.py --mode hold --speed &quot;$speed&quot;
+  python tracker.py --mode vision --speed &quot;$speed&quot;
+done
+python evaluate.py tracking_*.csv</code></pre><p>පළමු තත්පර 2 අත්හැරලා evaluator එක පෙනුණු frames වල √(ex² + ey²) සාමාන්‍ය ගන්නවා. ex=3 සහ ey=4 නම් දුර 5 px. Visible ගණන මුළු frames ගණනෙන් බෙදලා 100න් ගුණ කළාම detection ප්‍රතිශතය. පෙනුණු frames කිහිපයක error කුඩා වීමෙන් විතරක් සාර්ථකයි කියන්න බැහැ.</p><p><b>ඔයාගේ අවසාන acceptance test එක</b> — step test එකේ pan ඉලක්කයෙන් 2° ඇතුළට එනවාද? සාමාන්‍ය වේගයේ vision run එකේ frames වලින් අවම 95%ක target එක පේනවාද? එම වේගයේ hold එකට වඩා vision mean error අඩුද? මේවා මේ ව්‍යාපෘතියට තෝරාගත් ඉලක්ක. පරීක්ෂා කර ලබාගත් අගයන් විතරක් සටහන් කරන්න.</p><p>README එකට project අරමුණ, versions, ගොනු තුන, run command සහ “වේගය | hold error | vision error | visible %” වගුව දාන්න. තත්පර 20ක screen recording එකේ මුලින් hold, පසුව vision පෙන්වන්න. වේගය වැඩි වෙද්දී error එක වෙනස් වුණු ආකාරය සහ නැවත දියුණු කරන්න පුළුවන් දෙයක් වාක්‍ය දෙකකින් ලියන්න. ගොනු, CSV, demo සහ README එක එකම folder එකේ තබාගත්තම වෙන කෙනෙකුටත් project එක නැවත run කරන්න පුළුවන්.</p><label class="check"><input type="checkbox" data-n="9"> මේ පාඩමේ අභ්‍යාසය අවසන් කළා</label></section><section><h2>නිල කියවීම්</h2><p><a href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/requirements.html">Isaac Sim 5.1 — GPU සහ driver අවශ්‍යතා</a></p><p><a href="https://isaac-sim.github.io/IsaacLab/v2.3.2/source/setup/installation/index.html">Isaac Lab 2.3.2 — installation</a></p><p><a href="https://isaac-sim.github.io/IsaacLab/v2.3.2/source/setup/quickstart.html">පළමු task එක සහ training</a></p><p><a href="https://isaac-sim.github.io/IsaacLab/v2.3.2/source/how-to/write_articulation_cfg.html">Robot configuration</a></p><p><a href="https://isaac-sim.github.io/IsaacLab/v2.3.2/source/api/lab/isaaclab.sensors.html">Camera සහ sensor API</a></p></section></main><script>
+const el=id=>document.getElementById(id);
+let active=false,angle=0,last=0;
+function draw(time){const dt=Math.min((time-last)/1000,.05);last=time;
+const target=Number(el('pos').value), k=Number(el('gain').value);
+if(active)angle+=(target-angle)*(1-Math.exp(-k*dt));
+const error=target-angle,c=el('cv').getContext('2d');
+c.clearRect(0,0,640,190);c.strokeStyle='#407078';for(let x=0;x<640;x+=40){c.beginPath();c.moveTo(x,0);c.lineTo(x,190);c.stroke()}
+c.strokeStyle='white';c.beginPath();c.moveTo(320,35);c.lineTo(320,155);c.moveTo(290,95);c.lineTo(350,95);c.stroke();c.beginPath();c.fillStyle='#ff695e';c.arc(320+error,95,9,0,2*Math.PI);c.fill();
+el('read').textContent='error = '+error.toFixed(1)+' px   |   gain = '+k;requestAnimationFrame(draw)}
+el('run').onclick=()=>{active=!active;el('run').textContent=active?'පාලනය නවත්වන්න':'පාලනය සක්‍රිය කරන්න'};
+el('reset').onclick=()=>{active=false;angle=0;el('pos').value=145;el('gain').value=2;el('run').textContent='පාලනය සක්‍රිය කරන්න'};requestAnimationFrame(draw);
+document.querySelectorAll('[data-file]').forEach(b=>b.onclick=()=>{const a=document.createElement('a'),n=b.dataset.file;const u=URL.createObjectURL(new Blob([el(n).textContent],{type:'application/octet-stream'}));a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)});
+const boxes=[...document.querySelectorAll('[data-n]')];function count(){el('count').textContent='සම්පූර්ණ කළ පාඩම් '+boxes.filter(b=>b.checked).length+' / '+boxes.length}
+boxes.forEach(b=>{try{b.checked=localStorage.getItem('mount23-'+b.dataset.n)==='1'}catch{}b.onchange=()=>{try{localStorage.setItem('mount23-'+b.dataset.n,b.checked?'1':'0')}catch{}count()}});count();
+</script><div style="position:fixed;bottom:10px;left:9px;z-index:2147483647;background:#152442;border-radius:25px;padding:9px;box-shadow:0 2px 9px #0003"><a style="color:white;font:600 14px Arial;text-decoration:none;padding:7px" href="../index.html">All guides</a><a style="color:white;font:600 14px Arial;text-decoration:none;padding:7px" href="../roadmap.html">Roadmap</a></div></body>

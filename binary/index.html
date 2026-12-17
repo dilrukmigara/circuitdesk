@@ -1,0 +1,21 @@
+<!doctype html><html lang="si"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Binary & Digital Logic · CircuitDesk</title>
+<style>
+body{margin:auto;width:min(780px,92%);font:17px/1.9 Arial,sans-serif;color:#172845;background:#f3f7fc}nav,footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:22px 0}a{font-weight:bold;text-decoration:none;color:#2151c6}header,main,aside{padding:clamp(18px,4vw,36px);border-radius:21px;margin-bottom:16px;background:white}header{background:linear-gradient(110deg,#112342,#2358a7);color:white}small{letter-spacing:2px;color:#84f6d9;font-weight:bold}h1{font-size:clamp(30px,6vw,47px);line-height:1.14;margin:15px 0}h2{font-size:22px;line-height:1.5;margin:28px 0 10px}h2:first-child,p{margin:0}pre{overflow:auto;padding:19px;border-radius:14px;background:#102340;color:#ecf5ff;font:15px/1.7 monospace}summary{cursor:pointer;color:#2251bd;font-weight:bold}details{margin-top:15px}aside{background:#dff5ef}input,button{box-sizing:border-box;font:inherit;border:1px solid #aec3db;border-radius:10px;padding:6px 12px;margin:12px 6px 8px 0;max-width:100%}input{width:135px}button{background:#245bd9;color:white;cursor:pointer}output{display:block;font-weight:bold}footer{font-size:15px}
+</style><nav><a href="../index.html">CircuitDesk</a><a href="../roadmap.html">Roadmap</a></nav>
+<header><small>BASICS &nbsp; 3 / 5</small><h1>Binary & Digital Logic</h1>Sensor හතරක ON සහ OFF තත්ත්ව එක අංකයක ගබඩා කරන්න.</header>
+<main><h2>Bit එකක අගය</h2><p>Bit එකකට 0 හෝ 1 ලියන්න පුළුවන්. මෙහි 1 කියන්නේ sensor එක active කියන එකයි. දකුණේ සිට වමට bit අගයන් 1, 2, 4, 8 ලෙස දෙගුණ වෙනවා. 1010 කියන්නේ 8 + 2 = 10. Bits 4කින් 0000 සිට 1111 දක්වා වෙනස් අගයන් 16ක් ලියන්න පුළුවන්.</p><h2>Direction register එක</h2><p>දකුණේ සිට N, E, S, W ලෙස sensor හතර නම් කරමු. E සහ W පමණක් active නම් 1010 ලැබෙනවා. E පරීක්ෂා කරන්න 0010 mask එක ගන්න. AND වලදී දෙපැත්තම 1 වන ස්ථානවල විතරක් 1 ඉතිරි වෙනවා.</p><pre><code>  1010
+&amp; 0010
+------
+  0010</code></pre><details><summary>ලැබිය යුතු පිළිතුර බලන්න</summary><pre>0010 = 2</pre></details><h2>OR සහ XOR</h2><p>OR වලදී දෙකෙන් එකක් හෝ 1 නම් ප්‍රතිඵලය 1. ඒ නිසා 1010 OR 0001 මඟින් N එකත් active කරලා 1011 ලබාගන්නවා. XOR වලදී අගයන් වෙනස් නම් විතරක් 1 ලැබෙනවා. එකම bit එක දෙවරක් XOR කළොත් මුල් අගය ආපසු ලැබෙනවා.</p></main>
+<aside><h2>ඔයාම කරලා බලන්න</h2>N සහ S active වෙන විට අගය ලියන්න. E mask එක සමඟ AND කරන්න. ඉන්පසු W mask එක සමඟ OR කරන්න.<details><summary>විසඳුම බලන්න</summary>මුල් අගය 0101 = 5. 0101 AND 0010 = 0000 නිසා E අක්‍රියයි. මුල් අගයට W එකතු කළ විට 0101 OR 1000 = 1101.</details></aside>
+<main><h2>දැනුම පරීක්ෂා කරමු</h2><form id="test"><label for="answer">1101 යන binary අගය decimal වලින් කීයද?</label><br><input required type="number" id="answer" placeholder="අගය"><button>පරීක්ෂා කරන්න</button><output id="result" aria-live="polite"></output></form>
+<button id="complete">Mark complete</button><p id="statusText"></p></main>
+<footer><a href="../roadmap.html">Roadmap</a><a href="../python-basics/index.html">Next · Python Basics</a></footer>
+<script>
+let done=new Set()
+try{done=new Set(JSON.parse(localStorage.cdDone||'[]'))}catch{}
+function refresh(){complete.textContent=done.has('binary')?'Completed ✓ · Undo':'Mark complete'}
+refresh()
+complete.onclick=()=>{done.has('binary')?done.delete('binary'):done.add('binary');refresh();try{localStorage.cdDone=JSON.stringify([...done])}catch{statusText.textContent='Storage unavailable'}}
+test.onsubmit=ev=>{ev.preventDefault();result.textContent=answer.valueAsNumber===13?'නිවැරදියි! 8 + 4 + 0 + 1 = 13.':'නැවත උත්සාහ කරන්න. '+"1 \u0dad\u0dd2\u0dba\u0dd9\u0db1 \u0dc3\u0dca\u0dae\u0dcf\u0db1\u0dc0\u0dbd \u0d85\u0d9c\u0dba\u0db1\u0dca \u0d91\u0d9a\u0dad\u0dd4 \u0d9a\u0dbb\u0db1\u0dca\u0db1."}
+</script></html>
