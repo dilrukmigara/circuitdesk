@@ -20,11 +20,14 @@ int main() {
 <main><h2>දැනුම පරීක්ෂා කරමු</h2><form id="test"><label for="answer">Reference සහිත code එකේ readings ලෙස {-3, 0, 1, 99, 100, 110} දුන්නොත් output එක කීයද?</label><br><input required type="number" id="answer" placeholder="අගය"><button>පරීක්ෂා කරන්න</button><output id="result" aria-live="polite"></output></form>
 <button id="complete">Mark complete</button><p id="statusText"></p></main>
 <footer><a href="../roadmap.html">Roadmap</a><a href="../electronics-design/index.html">Next · Electronics Design</a></footer>
-<script>
-let done=new Set()
-try{done=new Set(JSON.parse(localStorage.cdDone||'[]'))}catch{}
-function refresh(){complete.textContent=done.has('cpp-basics')?'Completed ✓ · Undo':'Mark complete'}
-refresh()
-complete.onclick=()=>{done.has('cpp-basics')?done.delete('cpp-basics'):done.add('cpp-basics');refresh();try{localStorage.cdDone=JSON.stringify([...done])}catch{statusText.textContent='Storage unavailable'}}
+<script src="../progress.js"></script><script>
+const guideId='cpp-basics'
+function refresh(){
+ const finished=Progress.done(guideId)
+ complete.textContent=finished?'Completed ✓ · Undo':'Mark complete'
+ statusText.textContent=finished?'දැන් උදාහරණය නොබලා ආයෙත් කරලා බලන්න.':''
+}
+Progress.watch(refresh);refresh()
+complete.onclick=()=>{Progress.mark(guideId,!Progress.done(guideId));refresh()}
 test.onsubmit=ev=>{ev.preventDefault();result.textContent=answer.valueAsNumber===4?'නිවැරදියි! 0 හා 100 දෙකත් ඇතුළුව අගයන් හතරක් සීමාව තුළ තියෙනවා.':'නැවත උත්සාහ කරන්න. '+"0 \u0dc3\u0dc4 100\u0dad\u0dca \u0d87\u0dad\u0dd4\u0dc5\u0dad\u0dca \u0d9a\u0dbb\u0db1\u0dca\u0db1."}
 </script></html>

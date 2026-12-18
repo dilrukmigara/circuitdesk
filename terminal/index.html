@@ -13,12 +13,15 @@ grep WARN readings.txt</code></pre><details><summary>ලැබිය යුත�
 <aside><h2>ඔයාම කරලා බලන්න</h2>printf &#x27;WARN 37\n&#x27; &gt;&gt; readings.txt එක වරක් run කරන්න. ඉන්පසු grep WARN readings.txt | wc -l run කරන්න. මෙහි pipe ලකුණෙන් grep ප්‍රතිඵලය wc වෙත යවනවා.<details><summary>විසඳුම බලන්න</summary>2 ලැබෙනවා. No such file කියලා ආවොත් pwd සහ ls වලින් folder එක බලන්න. cd .. දුන්නොත් parent folder එකට යනවා.</details></aside>
 <main><h2>දැනුම පරීක්ෂා කරමු</h2><form id="test"><label for="answer">මුල් පේළි තුනට තවත් පේළි 4ක් එකතු කළොත් wc -l ගණන කීයද?</label><br><input required type="number" id="answer" placeholder="අගය"><button>පරීක්ෂා කරන්න</button><output id="result" aria-live="polite"></output></form>
 <button id="complete">Mark complete</button><p id="statusText"></p></main>
-<footer><a href="../roadmap.html">Roadmap</a><a href="../robot-maths/index.html">Next · Maths for Robotics</a></footer>
-<script>
-let done=new Set()
-try{done=new Set(JSON.parse(localStorage.cdDone||'[]'))}catch{}
-function refresh(){complete.textContent=done.has('terminal')?'Completed ✓ · Undo':'Mark complete'}
-refresh()
-complete.onclick=()=>{done.has('terminal')?done.delete('terminal'):done.add('terminal');refresh();try{localStorage.cdDone=JSON.stringify([...done])}catch{statusText.textContent='Storage unavailable'}}
+<footer><a href="../roadmap.html">Roadmap</a><a href="../linux-basics/index.html">Next · Linux Basics</a></footer>
+<script src="../progress.js"></script><script>
+const guideId='terminal'
+function refresh(){
+ const finished=Progress.done(guideId)
+ complete.textContent=finished?'Completed ✓ · Undo':'Mark complete'
+ statusText.textContent=finished?'දැන් උදාහරණය නොබලා ආයෙත් කරලා බලන්න.':''
+}
+Progress.watch(refresh);refresh()
+complete.onclick=()=>{Progress.mark(guideId,!Progress.done(guideId));refresh()}
 test.onsubmit=ev=>{ev.preventDefault();result.textContent=answer.valueAsNumber===7?'නිවැරදියි! සෑම පේළියක්ම newline එකකින් අවසන් වන නිසා 3 + 4 = 7.':'නැවත උත්සාහ කරන්න. '+"\u0db8\u0dd4\u0dbd\u0dca \u0d9c\u0dab\u0db1\u0da7 \u0d85\u0dbd\u0dd4\u0dad\u0dca \u0db4\u0dda\u0dc5\u0dd2 \u0d91\u0d9a\u0dad\u0dd4 \u0d9a\u0dbb\u0db1\u0dca\u0db1."}
 </script></html>

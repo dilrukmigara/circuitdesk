@@ -17,11 +17,14 @@ print(&quot;Alerts&quot;, count)</code></pre><details><summary>ලැබිය �
 <main><h2>දැනුම පරීක්ෂා කරමු</h2><form id="test"><label for="answer">limit එක 27 නම් මුල් readings වලින් >= පරීක්ෂාව සමත් වන ගණන කීයද?</label><br><input required type="number" id="answer" placeholder="අගය"><button>පරීක්ෂා කරන්න</button><output id="result" aria-live="polite"></output></form>
 <button id="complete">Mark complete</button><p id="statusText"></p></main>
 <footer><a href="../roadmap.html">Roadmap</a><a href="../cpp-basics/index.html">Next · C++ Basics</a></footer>
-<script>
-let done=new Set()
-try{done=new Set(JSON.parse(localStorage.cdDone||'[]'))}catch{}
-function refresh(){complete.textContent=done.has('python-basics')?'Completed ✓ · Undo':'Mark complete'}
-refresh()
-complete.onclick=()=>{done.has('python-basics')?done.delete('python-basics'):done.add('python-basics');refresh();try{localStorage.cdDone=JSON.stringify([...done])}catch{statusText.textContent='Storage unavailable'}}
+<script src="../progress.js"></script><script>
+const guideId='python-basics'
+function refresh(){
+ const finished=Progress.done(guideId)
+ complete.textContent=finished?'Completed ✓ · Undo':'Mark complete'
+ statusText.textContent=finished?'දැන් උදාහරණය නොබලා ආයෙත් කරලා බලන්න.':''
+}
+Progress.watch(refresh);refresh()
+complete.onclick=()=>{Progress.mark(guideId,!Progress.done(guideId));refresh()}
 test.onsubmit=ev=>{ev.preventDefault();result.textContent=answer.valueAsNumber===3?'නිවැරදියි! 30, 33 සහ 27 සීමාවට සමාන හෝ වැඩියි.':'නැවත උත්සාහ කරන්න. '+"27\u0dad\u0dca \u0d9c\u0dab\u0db1\u0dca \u0d9a\u0dbb\u0db1\u0dca\u0db1."}
 </script></html>

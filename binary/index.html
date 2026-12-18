@@ -11,11 +11,14 @@ body{margin:auto;width:min(780px,92%);font:17px/1.9 Arial,sans-serif;color:#1728
 <main><h2>දැනුම පරීක්ෂා කරමු</h2><form id="test"><label for="answer">1101 යන binary අගය decimal වලින් කීයද?</label><br><input required type="number" id="answer" placeholder="අගය"><button>පරීක්ෂා කරන්න</button><output id="result" aria-live="polite"></output></form>
 <button id="complete">Mark complete</button><p id="statusText"></p></main>
 <footer><a href="../roadmap.html">Roadmap</a><a href="../python-basics/index.html">Next · Python Basics</a></footer>
-<script>
-let done=new Set()
-try{done=new Set(JSON.parse(localStorage.cdDone||'[]'))}catch{}
-function refresh(){complete.textContent=done.has('binary')?'Completed ✓ · Undo':'Mark complete'}
-refresh()
-complete.onclick=()=>{done.has('binary')?done.delete('binary'):done.add('binary');refresh();try{localStorage.cdDone=JSON.stringify([...done])}catch{statusText.textContent='Storage unavailable'}}
+<script src="../progress.js"></script><script>
+const guideId='binary'
+function refresh(){
+ const finished=Progress.done(guideId)
+ complete.textContent=finished?'Completed ✓ · Undo':'Mark complete'
+ statusText.textContent=finished?'දැන් උදාහරණය නොබලා ආයෙත් කරලා බලන්න.':''
+}
+Progress.watch(refresh);refresh()
+complete.onclick=()=>{Progress.mark(guideId,!Progress.done(guideId));refresh()}
 test.onsubmit=ev=>{ev.preventDefault();result.textContent=answer.valueAsNumber===13?'නිවැරදියි! 8 + 4 + 0 + 1 = 13.':'නැවත උත්සාහ කරන්න. '+"1 \u0dad\u0dd2\u0dba\u0dd9\u0db1 \u0dc3\u0dca\u0dae\u0dcf\u0db1\u0dc0\u0dbd \u0d85\u0d9c\u0dba\u0db1\u0dca \u0d91\u0d9a\u0dad\u0dd4 \u0d9a\u0dbb\u0db1\u0dca\u0db1."}
 </script></html>
