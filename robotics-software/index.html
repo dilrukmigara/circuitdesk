@@ -1,0 +1,65 @@
+<!doctype html><html lang="si"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Robotics Software Engineering</title><style>*{box-sizing:border-box}body{margin:0;font:17px/1.9 system-ui,sans-serif;color:#182f35;background:#f3f3ed}header{padding:56px max(6vw,calc((100vw - 900px)/2));color:white;background:#184b56}h1{font-size:clamp(34px,6vw,62px);line-height:1.14;margin:14px 0}header a{display:inline-block;background:#ffdc94;color:#172b31;padding:7px 18px;border-radius:6px;text-decoration:none;font-weight:700}main{max-width:960px;margin:auto;padding:18px}nav,section{background:white;border-radius:12px;border:1px solid #d6deda;padding:clamp(18px,4vw,38px);margin-bottom:16px}nav a{display:inline-block;margin-right:20px}a{color:#184b56}h2{line-height:1.5;margin:0}aside{background:#f8f1db;padding:14px 20px;border-left:4px solid #bf8a36}pre{font:14px/1.55 monospace;overflow:auto;background:#172b31;color:#e6f5ef;padding:17px;border-radius:7px}label{display:block;color:#184b56;margin-top:16px}small{letter-spacing:2px}</style><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#142541;padding:12px 5%;font:600 15px system-ui"><a style="color:white;text-decoration:none;margin-right:auto" href="../index.html">CircuitDesk · All guides</a><a style="color:#a2e5ff;text-decoration:none" href="../roadmap.html">Roadmap</a></div><header><small>EMBEDDED ENGINEERING LAB</small><h1>Robotics Software Engineering</h1><p>ROS 2 node එකක් ලියලා robot එකට ලැබෙන data නතර වූ විටත් එය ගන්නා තීරණය පරීක්ෂා කරමු.</p><a download="range-guard.zip" href="data:application/zip;base64,UEsDBBQAAAAIANsEmF2EtL1m4gAAAPABAAAOAAAAdGVzdF9wb2xpY3kucHmNkE9rwzAMxe/+FKInG7LQFvYngZ3K7jvsNsbwYrkzuHYaKWz79rOdZKN0g+piy/r58Z7coY8DwxgcMxILO8QD9NG77gvcNKMe0QghOq+J4LHMnhJLcvlV53anCVUrIJVBC/n91ThiHTqUhN7Ow1w2DmAqwM8eO0YDLsCzXNd3FazrzVZVkJrbJnXlOp/WR81yFXRYqfL0I/dXLbgLdsJf2hP+w/E7ZFs1jW/Zv1zM3hvVnkkXMuXHgR+Oo/aybEWa4lj9RlHidAN6fxb+H6ltlrpuGjUv4SL+pkS7AL3aTOQ3UEsDBBQAAAAIANsEmF0m0vmfoAEAAK4DAAAIAAAAZ3VhcmQucHmFU01v3CAQvftXIJ9YySVJe6uUa6uqUk65WyyMNyh8CcZJ/O87GNbrupHKwYKZN28ej/GUgmNoHDDjYkjIXPABgzeqa4GkbFy6qeDWrfBBb+gn2tdcRj26fMmCPtfsDxskfvtaARcIDjAt/6Ce303GihExWKOWayZHAN11nbIyZ/Zzlknz0vH0vWO0NExsHI03OI48g51avKw8R0j8JLZ8n6S/wHgpJP3phqMyoUmA9ArYI5uKZN576Y8g0oAE2Pzhh7xKIBHGPJ+zSiaiCZ43AwbW31l5vqsSXD/UigQKzBsM7OH+wBVmjHPptmeO89ma/ELXWh27kiqnxzew/Sc0rbA8b+L34qH1RaNeT91mYZOxOjgwepi9jQd7KCu0RPlfazb20uz4OCSZ4Ostdi5SVFjjQSbxUa5eHp//JWDYt2Bfbs0/tU80wzgRk6CuqHHSeN6U1Gku49FErIP92Oashmheb7JrQY5EUaAVAR8KIrLfsJwD1f3yCCnNEW9lkYZ3PUzGS2t3hIVFaMiYwjKWw86N2qz8L/llRh3eSXf3B1BLAwQUAAAACADbBJhdtITHy3oAAADQAAAACQAAAHBvbGljeS5weVWNwQ7CMAxD7/kKH5mEpsIBITT4l4qmEIm2Uxv+nwa0oflm58WOtSQkr09ImktVSIuSRZmIAke0mTnsgjT1+c57+AcPF0KXROTy51dmQKnbi/1YuBCYrnAL5cx1AhPcePpVmyrru+aeOdrYw9GW16pbrxrP4FfjL/sBUEsBAhQDFAAAAAgA2wSYXYS0vWbiAAAA8AEAAA4AAAAAAAAAAAAAAIABAAAAAHRlc3RfcG9saWN5LnB5UEsBAhQDFAAAAAgA2wSYXSbS+Z+gAQAArgMAAAgAAAAAAAAAAAAAAIABDgEAAGd1YXJkLnB5UEsBAhQDFAAAAAgA2wSYXbSEx8t6AAAA0AAAAAkAAAAAAAAAAAAAAIAB1AIAAHBvbGljeS5weVBLBQYAAAAAAwADAKkAAAB1AwAAAAA=">Lab files ↓ ZIP</a></header><main><nav><a href="#s1">1. Robot එකක software කොටස්</a><a href="#s2">2. තීරණය මුලින් test කරමු</a><a href="#s3">3. Jazzy workspace එක සාදන්න</a><a href="#s4">4. Sensor callback සහ timer</a><a href="#s5">5. Virtual robot acceptance test</a><a href="#s6">6. Geometry, simulation සහ navigation</a></nav><section id="s1"><h2>01 · Robot එකක software කොටස්</h2><p>ඉදිරියට යන කුඩා indoor robot එකක් හිතන්න. Sensor driver එක දුර කියවනවා. Perception කොටස ඒ දත්තෙන් ඉස්සරහ නිදහස්ද බලනවා. Planner එක යා යුතු මාර්ගය තෝරනවා. Controller එක ඒ මාර්ගය අනුගමනය කිරීමට linear සහ angular velocity හදනවා. Motor firmware එක encoder feedback අනුව රෝද පාලනය කරනවා. අද project එකේ ඔයා ලියන්නේ දුර අඩු වුණොත් හෝ data නතර වුණොත් command එක zero කරන ROS 2 node එකක්. මුළු lab එක virtual topics මත කරන්න පුළුවන්.</p><aside>පාඩම් පිළිවෙළ · Python functions සහ tests → ROS graph → timing සහ debugging → geometry සහ simulation → navigation. ඉදිරියේදී high-rate processing සඳහා C++/rclcpp, memory ownership සහ profiling එකතු කරන්න.</aside><label><input type=checkbox id="c1"> Practical එක සම්පූර්ණයි</label></section><section id="s2"><h2>02 · තීරණය මුලින් test කරමු</h2><p>Distance එක metres වලින්. Command එක metres per second වලින්. අවම දුර 0.8 m සහ sample උපරිම වයස 0.6 s කියන්නේ simulation එකට තෝරාගත් design values. Threshold එකට හරියටම සමාන අවස්ථා වෙන වෙනම test කරන්න. ZIP එක extract කර policy.py තියෙන folder එකේ terminal එක අරින්න.</p><pre>from math import isfinite
+
+
+def speed(distance, age):
+    if not isfinite(distance) or not isfinite(age) or distance &lt;= 0 or not 0 &lt;= age &lt; 0.6:
+        return 0.0
+    return 0.12 if distance &gt;= 0.8 else 0.0</pre><pre>python3 -m unittest -v</pre><aside>අභ්‍යාසය · 0.80 m සහ 0.79 m දෙකට වෙනස් outputs එන්නේ ඇයි? Sensor noise එකෙන් දෙක අතර මාරුවීම අඩු කරන්න stop කිරීමට 0.8 m සහ නැවත යාමට 0.9 m යොදා state එක මතක තබාගන්න. මේ වෙනසට test දෙකක් ලියන්න.</aside><label><input type=checkbox id="c2"> Practical එක සම්පූර්ණයි</label></section><section id="s3"><h2>03 · Jazzy workspace එක සාදන්න</h2><p>ඔයාගේ Ubuntu 24.04 VM එකේ ROS 2 Jazzy ස්ථාපිත බව සලකනවා. ZIP extract කළ folder එකේ සිට මේ commands එකම terminal එකේ run කරන්න. --node-name නිසා ros2 run සඳහා executable entry එකත් generate වෙනවා.</p><pre>LAB=&quot;$PWD&quot;
+source /opt/ros/jazzy/setup.bash
+mkdir -p ~/range_ws/src
+cd ~/range_ws/src
+ros2 pkg create range_lab --build-type ament_python --node-name guard --dependencies rclpy std_msgs geometry_msgs
+cp &quot;$LAB/guard.py&quot; &quot;$LAB/policy.py&quot; range_lab/range_lab/
+cd ~/range_ws
+colcon build --symlink-install --packages-select range_lab
+source install/setup.bash
+ros2 run range_lab guard</pre><p>Package එකට node code සහ dependencies අයිතියි. Workspace overlay එක source කිරීමෙන් අලුත් package එක ROS 2 දකිනවා. අලුත් terminal හැම එකකම source /opt/ros/jazzy/setup.bash සහ source ~/range_ws/install/setup.bash දෙකම කරන්න. colcon නැත්නම් Ubuntu ROS tools සකස් කළ පසු sudo apt install python3-colcon-common-extensions කරන්න.</p><label><input type=checkbox id="c3"> Practical එක සම්පූර්ණයි</label></section><section id="s4"><h2>04 · Sensor callback සහ timer</h2><pre>from time import monotonic
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import Float32
+from geometry_msgs.msg import Twist
+from .policy import speed
+
+
+class Guard(Node):
+    def __init__(self):
+        super().__init__(&quot;range_guard&quot;)
+        self.distance = float(&quot;nan&quot;)
+        self.last = monotonic()
+        self.create_subscription(Float32, &quot;/lab/range_m&quot;, self.receive, 10)
+        self.output = self.create_publisher(Twist, &quot;/lab/cmd_vel&quot;, 10)
+        self.create_timer(0.1, self.tick)
+
+    def receive(self, msg):
+        self.distance = msg.data
+        self.last = monotonic()
+
+    def tick(self):
+        cmd = Twist()
+        cmd.linear.x = speed(self.distance, monotonic() - self.last)
+        self.output.publish(cmd)
+
+
+def main():
+    rclpy.init()
+    node = Guard()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()</pre><p>Subscriber callback එක අලුත් reading එක සහ ලැබුණු වේලාව තබාගන්නවා. වෙනම 10 Hz timer එකෙන් data පරණ වුණත් නැතත් නැවත තීරණය කරනවා. Callback එක ඇතුළේ විතරක් stop තීරණය කළොත් publisher අතුරුදහන් වෙනකොට callback එකත් නතර වෙනවා. Monotonic clock එකෙන් මෙහි මනින්නේ arrival age. පරණ message එකක් network එකේ ප්‍රමාද වෙලා ආවොත් එය හඳුනාගැනීමට sensor timestamp අවශ්‍යයි.</p><p>Topic එකකින් දිගටම samples යවනවා. Service එක කෙටි request/reply සඳහා. Action එක දිගු කාර්යයක් සඳහා goal, feedback, cancel සහ result දෙනවා. උදාහරණ ලෙස range stream එක topic එකක්, reset request එක service එකක්, NavigateToPose එක action එකක්.</p><label><input type=checkbox id="c4"> Practical එක සම්පූර්ණයි</label></section><section id="s5"><h2>05 · Virtual robot acceptance test</h2><p>Terminal A හි guard එක දිගටම ධාවනය කරන්න. Terminal B හි output බලන්න. Terminal C හි publisher එක run කරන්න. එක් පරීක්ෂාවක් ඉවර වෙද්දී C එකේ Ctrl+C කරන්න.</p><pre>ros2 topic echo /lab/cmd_vel</pre><pre>ros2 topic pub -r 5 /lab/range_m std_msgs/msg/Float32 &#x27;{data: 1.2}&#x27;
+# Stop publisher with Ctrl+C, then try a near obstacle
+ros2 topic pub -r 5 /lab/range_m std_msgs/msg/Float32 &#x27;{data: 0.4}&#x27;</pre><p>ආරම්භයේ linear.x = 0.0. දුර 1.2 දිගටම ලැබෙන විට 0.12. Publisher නවතා timeout ගත වූ පසු ඊළඟ timer tick එකේ 0.0. දුර 0.4 දුන්නාමත් 0.0. මෙය virtual command test එකක්. සැබෑ robot එකකට braking distance, actuator watchdog සහ වෙනම stop mechanism අවශ්‍යයි.</p><pre>ros2 node info /range_guard
+ros2 topic info -v /lab/range_m
+ros2 topic hz /lab/range_m
+ros2 bag record -o run01 /lab/range_m /lab/cmd_vel</pre><p>Topic list එකේ නම තිබ්බත් samples නැති නම් publisher count, type, QoS සහ terminals වල ROS_DOMAIN_ID එක බලන්න. Rosbag එක නවතා ros2 bag info run01 බලන්න. අලුත් guard එක සමඟ input පමණක් replay කිරීමට ros2 bag play run01 --topics /lab/range_m යොදා output සසඳන්න.</p><label><input type=checkbox id="c5"> Practical එක සම්පූර්ණයි</label></section><section id="s6"><h2>06 · Geometry, simulation සහ navigation</h2><p>Frame කියන්නේ මිනුම කවර coordinate system එකට සාපේක්ෂද කියන එක. base_link robot body එක. odom දේශීයව smooth නමුත් drift විය හැකි frame එක. map ගොඩනැගිල්ලේ reference එක. TF මඟින් pose එක frame එකකින් තව එකකට පරිවර්තනය කරනවා. රෝද රොබෝවක left/right linear speeds vL,vR සහ wheel spacing L දන්නා විට v=(vR+vL)/2, ω=(vR−vL)/L. දෙකම සමාන නම් රථය සෘජුව යනවා.</p><p>ඊළඟ labs ඔයාගේ Gazebo differential-drive robot එකේ කරන්න. (1) /odom publish වෙනවද ros2 topic hz එකෙන් බලන්න. (2) RViz එකේ fixed frame odom තෝරා robot එක කැරකෙන විට scan එක නිවැරදි අතට හැරෙනවද බලන්න. (3) ros2 run tf2_ros tf2_echo odom base_link මඟින් transform එක පරීක්ෂා කරන්න. (4) Wall එකක් ඉදිරියේ LaserScan වල front sector එක angle_min සහ angle_increment අනුව තෝරා invalid ranges ඉවත් කර nearest range ගන්න. (5) Nav2 simulation එකක RViz goal දෙකක් ලබාදී plan, odometry සහ final pose එක bag කරන්න.</p><aside>Portfolio එකට · node/topic diagram එක, tests, clear/blocked/stale අවස්ථා තුනේ output සහ failure එක හඳුනාගත් හැටි README එකට දාන්න. Navigation extension එකේ goal success rate සහ අවසන් position error සටහන් කරන්න.</aside><label><input type=checkbox id="c6"> Practical එක සම්පූර්ණයි</label></section><section><h2>වැඩිදුර කියවන්න</h2><a href="https://docs.ros.org/en/jazzy/Tutorials.html">ROS 2 Jazzy tutorials</a> · <a href="https://docs.nav2.org/">Nav2</a></section></main><script>document.querySelectorAll('input').forEach(b=>{try{let k='range-guard'+b.id;b.checked=localStorage.getItem(k)==='1';b.onchange=()=>localStorage.setItem(k,b.checked?'1':'0')}catch{}})</script><div style="text-align:center;background:#142541;color:white;padding:25px 12px;font:16px/2 system-ui"><button type="button" id="cdFinish" style="background:#fff;color:#152442;padding:10px 18px;border:0;border-radius:8px;font:bold 15px system-ui;cursor:pointer">Mark guide complete</button> &nbsp; <a style="color:white" href="../roadmap.html">Roadmap</a><br>Created by Dilruk Migara · Website by GoalDigitals</div>
+<script src="../progress.js"></script><script>
+(()=>{
+const button=document.getElementById('cdFinish'),id='robotics-software'
+function refresh(){const ok=Progress.done(id);button.textContent=ok?'Completed ✓ · Undo':'Mark guide complete';button.setAttribute('aria-pressed',String(ok))}
+button.onclick=()=>{Progress.mark(id,!Progress.done(id));refresh()}
+Progress.watch(refresh);refresh()
+})()
+</script></html>

@@ -1,0 +1,193 @@
+<!doctype html><html lang="si"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Embedded Linux · Sinhala Study Lab</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f2e9;color:#253831;font:16px/1.87 Inter,system-ui,sans-serif}header{padding:clamp(25px,6vw,80px);background:#143e38;color:white;border-bottom:7px solid #eab771}header small{color:#f0c88b;font-weight:700}h1{font-size:clamp(40px,7vw,82px);letter-spacing:-.055em;line-height:1.05;margin:14px 0}main{max-width:1220px;margin:26px auto;padding:0 18px;display:grid;grid-template-columns:235px minmax(0,1fr);gap:26px}nav{position:sticky;top:12px;align-self:start;max-height:96vh;overflow:auto}nav a{display:block;padding:7px;font-size:14px;text-decoration:none}a{color:#205648}section{padding:clamp(18px,3.6vw,42px);margin-bottom:18px;border:1px solid #d0dbd3;border-radius:14px;background:white}h2{line-height:1.42;margin-top:0}pre{background:#17372f;color:#e2f4dc;padding:16px;overflow:auto;border-radius:8px;font:14px/1.65 monospace}td,th{padding:8px;border-bottom:1px solid #d7dfd6;text-align:left;vertical-align:top}details,label{display:block;padding:10px 0;border-top:1px solid #dde4da}summary,label{cursor:pointer}.btn{display:inline-block;padding:10px 16px;background:#255b4c;color:#fff;text-decoration:none;border-radius:8px}progress{accent-color:#e9b763}@media(max-width:760px){main{display:block}nav{position:static;max-height:175px;margin-bottom:15px}td,th{padding:4px;font-size:14px}}</style><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#142541;padding:12px 5%;font:600 15px system-ui"><a style="color:white;text-decoration:none;margin-right:auto" href="../index.html">CircuitDesk · All guides</a><a style="color:#a2e5ff;text-decoration:none" href="../roadmap.html">Roadmap</a></div><header><small>UBUNTU VM　/　ESP32　/　සිංහල වැඩපොත</small><h1>Embedded Linux</h1><p>Boot වන මොහොතේ සිට USB sensor එකක reading එක ගබඩා වන තැන දක්වා.</p><progress id="bar"></progress> <span id="score"></span></header><main><nav><a href="#s0">01　Embedded Linux කියන්නේ මොකක්ද?</a><a href="#s1">02　Ubuntu VM එක හඳුනාගමු</a><a href="#s2">03　Boot chain · power සිට පළමු process එකට</a><a href="#s3">04　User space, drivers සහ files</a><a href="#s4">05　Toolchain lab · host, target සහ ELF</a><a href="#s5">06　Project එක ලියමු · Sensor Gateway</a><a href="#s6">07　systemd service එකක් ලෙස install කරන්න</a><a href="#s7">08　Physical extension · ESP32 → USB → Linux</a><a href="#s8">09　Failure tests සහ portfolio</a><a href="#s9">10　ඊළඟ අදියර · Linux image එකක් හදන ඉංජිනේරු වැඩය</a></nav><div><section id="s0"><h2>Embedded Linux කියන්නේ මොකක්ද?</h2><p>පන්තියක උෂ්ණත්වය දවස පුරා සටහන් කරන කුඩා උපකරණයක් හිතන්න. උදේ power දුන්නාම කවුරුවත් login වෙලා command එකක් දෙන්න කලින් මිනුම් ගන්න පටන් ගන්න ඕනෑ. USB cable එක ගැලවුණොත් හේතුව සටහන් වෙන්නත්, ආපහු සවි කළාම වැඩ පටන් ගන්නත් ඕනෑ. මෙවැනි නිශ්චිත වැඩකට සකස් කළ උපාංගයක Linux kernel එක සහ එයට අවශ්‍ය user-space software එක යෙදීම තමයි <b>Embedded Linux</b>.</p><table><tr><th>ඔයා දන්න කොටස</th><th>මේ project එකේ ඒක කරන වැඩය</th></tr><tr><td>ESP32 + DHT11</td><td>Sensor timing බලාගෙන reading එක USB serial හරහා දෙයි.</td></tr><tr><td>Linux target</td><td>Driver එකෙන් bytes ලබාගෙන validate කර storage එකට ලියයි. Service manager එක process එක ආරම්භ කරයි.</td></tr><tr><td>Mac M4 + VMware</td><td>Mac එක host. Ubuntu guest එක පළමු Linux target එක ලෙස ගන්නවා. පසුව එකම application එක systemd සහිත Raspberry Pi OS Lite board එකකට ගෙනියන්න පුළුවන්.</td></tr></table><p>Linux මත processes කිහිපයක්, filesystem, drivers, networking සහ users/permissions ලැබෙනවා. Motor pulse වගේ දැඩි timing අවශ්‍ය වැඩ MCU එකටත්, database සහ IoT services Linux gateway එකටත් භාරදිය හැකියි. ඔයාගේ ROS 2 node එකත් Linux user-space process එකක උදාහරණයක්.</p><a class="btn" href="data:application/zip;base64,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" download="Embedded_Linux_Lab.zip">↓ Source files පහ බාගන්න</a><label><input type="checkbox" value="0"> මේ අදියර පුහුණු වුණා</label></section><section id="s1"><h2>Ubuntu VM එක හඳුනාගමු</h2><p>ZIP එක Ubuntu guest එකේ Home folder එකට extract කරන්න. මේ පාඩමේ commands සියල්ල guest Terminal එකේ. කලින් ROS 2 සඳහා යොදාගත් Ubuntu VM එකම ප්‍රමාණවත්. සතිය 1 Linux සහ boot, සතිය 2 processes සහ drivers, සතිය 3 service එක, සතිය 4 hardware සහ failure tests ලෙස වැඩ කරන්න.</p><pre>cd ~/embedded-linux-lab
+pwd
+ls
+uname -m
+uname -r
+cat /etc/os-release
+ps -p 1 -o pid,comm
+df -h ~
+free -h
+python3 --version</pre><p>ARM64 guest එකක uname -m → aarch64. PID 1 → systemd. df පෙන්වන්නේ disk ඉඩයි. free පෙන්වන්නේ RAM එකයි. uname -r කියන්නේ running kernel version එක. OS release කියන්නේ distribution එකේ version එක. Python 3, SQLite CLI සහ C compiler සඳහා අවශ්‍ය නම් <code>sudo apt update</code> පසුව <code>sudo apt install python3 sqlite3 gcc libc6-dev</code> run කරන්න. Project එකේ Python dependencies සියල්ල standard library තුළ තියෙනවා.</p><details><summary>Mac Terminal එකේ /dev/ttyUSB0 හමු නොවෙන්නේ ඇයි?</summary><p>Mac host එක සහ Ubuntu guest එකේ kernel දෙකක් වෙන වෙනම දුවනවා. USB device එක guest එකට attach කළ පසු Linux driver එක guest /dev තුළ node එක හදනවා.</p></details><label><input type="checkbox" value="1"> මේ අදියර පුහුණු වුණා</label></section><section id="s2"><h2>Boot chain · power සිට පළමු process එකට</h2><ol><li><b>Firmware / ROM</b> — reset එකෙන් CPU එක මුලින්ම ධාවනය කරන code. Board එක අනුව memory සහ boot device සකස් කරන අදියර වෙනස් වෙනවා.</li><li><b>Bootloader</b> — U-Boot වගේ bootloader එක kernel image, boot arguments සහ අවශ්‍ය board එකක Device Tree Blob (DTB) ලබාදෙයි. VM එකේ UEFI/GRUB වගේ වෙනත් මාර්ගයක් පෙනෙන්න පුළුවන්.</li><li><b>Kernel</b> — memory, scheduler සහ drivers පටන් ගෙන root filesystem එක සොයා mount කරයි. සමහර පද්ධති මෙයට අතරමැදි initramfs එකක් යොදාගනී.</li><li><b>PID 1</b> — systemd හෝ BusyBox init වගේ user-space process එක services ආරම්භ කරයි. අපේ collector එක පටන්ගන්නේ මේ අදියරේ.</li></ol><pre>cat /proc/cmdline
+findmnt /
+lsblk -o NAME,SIZE,TYPE,MOUNTPOINTS
+journalctl -b -k -n 15 --no-pager
+systemctl get-default</pre><p><b>Device tree</b> hardware විස්තරයක්. I²C controller එකේ කුමන address එකට sensor එක සවි කර තිබේද වගේ bus එකෙන් හඳුනාගන්න බැරි දේ kernel එකට ලබාදෙනවා. USB serial adapter එක USB enumeration මගින් හඳුනාගන්නා නිසා මේ lab එකට custom device tree අවශ්‍ය නැහැ. Boot debugging වෙලාවට “kernel log නැහැ”, “root mount වෙන්නේ නැහැ”, “service failed” යන ලක්ෂණ තුනට පරීක්ෂා කරන අදියර තුනක් තියෙනවා.</p><label><input type="checkbox" value="2"> මේ අදියර පුහුණු වුණා</label></section><section id="s3"><h2>User space, drivers සහ files</h2><p>Application එකට UART chip එකේ registers පාලනය කරන්න kernel driver එක උපකාර කරනවා. Program එක device node එක <code>open()</code> කර <code>read()</code> කරනවා. Kernel එක ඒ request එක අදාළ driver එකට යොමු කරනවා. File descriptor එකක් කියන්නේ process එක ඇතුළේ එම විවෘත සම්බන්ධතාව හඳුන්වන අංකයක්.</p><table><tr><th>තැන</th><th>උදාහරණය</th></tr><tr><td>/dev</td><td>TTY සහ GPIO වැනි device interfaces</td></tr><tr><td>/sys</td><td>Kernel දන්නා devices, driver bindings සහ attributes</td></tr><tr><td>/proc</td><td>Processes, kernel සහ memory පිළිබඳ live තොරතුරු</td></tr><tr><td>/etc, /opt, /var/lib</td><td>Configuration, මෙහි install කරන application එක සහ දිගටම තබාගන්න state</td></tr></table><pre>ls /sys/class/tty | head
+ls -l /proc/$$/fd
+id
+ls -l /dev/null
+head -n 4 /proc/meminfo</pre><p><b>පුහුණුව.</b> ls -l හි owner, group සහ rw permissions කියවන්න. User එකකට terminal එකෙන් port එක විවෘත කළ හැකි වුණත් service account එකට එය බැරි වෙන්න පුළුවන්. පසුව unit එකේ dialout group එක දෙන්නේ ඒ අවශ්‍යතාවයට.</p><label><input type="checkbox" value="3"> මේ අදියර පුහුණු වුණා</label></section><section id="s4"><h2>Toolchain lab · host, target සහ ELF</h2><details><summary>probe.c · සම්පූර්ණ source එක</summary><pre>#include &lt;stdio.h&gt;
+#include &lt;unistd.h&gt;
+
+int main(void) {
+    printf(&quot;Sensor probe PID %ld\n&quot;, (long)getpid());
+    return 0;
+}</pre></details><pre>gcc -Wall -Wextra -Werror -g probe.c -o probe
+file probe
+./probe
+readelf -h probe | head -n 20
+ldd ./probe</pre><p>Source එක compiler එකෙන් object code වෙලා linker එකෙන් ELF executable එකක් වෙනවා. VM එක ඇතුළේ එම VM architecture එකට build කිරීම native build එකක්. x86-64 Linux workstation එකකින් ARM64 target එකකට වෙනත් toolchain එකක් යොදා build කළොත් cross-build එකක්. CPU architecture එකම වුණත් Mac executable format එක Mach-O සහ Linux format එක ELF නිසා Mac binary එක Linux වෙත පිටපත් කළ පමණින් ක්‍රියාත්මක වෙන්නේ නැහැ.</p><p>Cross compiler එකක <b>sysroot</b> තුළ target එකට ගැළපෙන headers සහ libraries තබනවා. ELF එක target එකේ තිබියදීත් “No such file” ලැබෙන අවස්ථාවක dynamic loader path එක <code>readelf -l ./probe</code> මඟින් බලන්න. මේ lab එකට native build එක ප්‍රමාණවත්.</p><label><input type="checkbox" value="4"> මේ අදියර පුහුණු වුණා</label></section><section id="s5"><h2>Project එක ලියමු · Sensor Gateway</h2><p><b>Requirement</b> — Linux උපකරණය newline එකකින් අවසන් වන <code>temp_c,28.5</code> වගේ lines කියවයි. වැරදි line එකක් ලැබුණොත් ඒක log කරයි. නිවැරදි reading එකට UTC වෙලාවක් දී SQLite transaction එකකින් ගබඩා කරයි. Program එක නවතා නැවත පටන්ගත්තත් කලින් ගත්ත readings තබාගනී.</p><ol><li><b>Parse</b> — bytes ASCII text බවට හරවන්න. Field එක temp_cද බලන්න. Number එක finite ද, demo contract සීමාව −40…85 ඇතුළේද බලන්න. ඒ range එක sensor accuracy specification එකක් නොවේ.</li><li><b>Acquire</b> — මුලින් simulated_frames() එකෙන් තත්පරයකට reading එකක් ගන්න. පසුව serial_frames() එම interface එකෙන්ම bytes ලබාදෙයි.</li><li><b>Persist</b> — එක් reading එකකට එක transaction එකයි. Commit සාර්ථක වූ පසුව accepted log එක ලියයි. Boot වුණාම තිබෙන table එක නැවත භාවිතා කරයි.</li><li><b>Stop</b> — Ctrl+C හෝ service stop එක signal එකක්. Main loop එකෙන් ඉවත් වෙලා file descriptor සහ DB connection වහනවා.</li></ol><details><summary>collector.py · සම්පූර්ණ source එක</summary><pre>import argparse
+import math
+import os
+from pathlib import Path
+import select
+import signal
+import sqlite3
+import termios
+import time
+import tty
+from datetime import datetime, timezone
+from contextlib import closing
+
+running = True
+
+def stop(signum, frame):
+    global running
+    running = False
+
+def parse(frame):
+    name, number = frame.decode(&quot;ascii&quot;).strip().split(&quot;,&quot;)
+    if name != &quot;temp_c&quot;:
+        raise ValueError(&quot;unknown field&quot;)
+    value = float(number)
+    if not math.isfinite(value) or not -40 &lt;= value &lt;= 85:
+        raise ValueError(&quot;invalid sample&quot;)
+    return value
+
+def serial_frames(device):
+    fd = os.open(device, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+    try:
+        tty.setraw(fd)
+        settings = termios.tcgetattr(fd)
+        settings[4] = settings[5] = termios.B115200
+        termios.tcsetattr(fd, termios.TCSANOW, settings)
+        buf = bytearray()
+        discard = False
+        while running:
+            if not select.select([fd], [], [], 0.5)[0]:
+                continue
+            data = os.read(fd, 256)
+            if not data:
+                raise OSError(&quot;serial device disconnected&quot;)
+            for byte in data:
+                if byte == 10:
+                    if not discard:
+                        yield bytes(buf)
+                    buf.clear()
+                    discard = False
+                elif not discard:
+                    if len(buf) &gt;= 64:
+                        discard = True
+                        buf.clear()
+                        print(&quot;rejected oversized line&quot;, flush=True)
+                    else:
+                        buf.append(byte)
+    finally:
+        os.close(fd)
+
+def simulated_frames():
+    i = 0
+    while running:
+        yield f&quot;temp_c,{24 + i % 5}&quot;.encode()
+        i += 1
+        time.sleep(1)
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(&quot;--device&quot;, default=os.getenv(&quot;SENSOR_DEVICE&quot;, &quot;demo&quot;))
+    parser.add_argument(&quot;--db&quot;, default=&quot;samples.db&quot;)
+    parser.add_argument(&quot;--limit&quot;, type=int, default=0, help=&quot;0 means continuous&quot;)
+    args = parser.parse_args()
+    if args.limit &lt; 0:
+        parser.error(&quot;limit must be nonnegative&quot;)
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    frames = simulated_frames() if args.device == &quot;demo&quot; else serial_frames(args.device)
+    with closing(sqlite3.connect(Path(args.db))) as db, closing(frames):
+        db.execute(&quot;CREATE TABLE IF NOT EXISTS samples(id INTEGER PRIMARY KEY, utc TEXT, temp_c REAL, source TEXT)&quot;)
+        accepted = 0
+        for frame in frames:
+            try:
+                value = parse(frame)
+            except ValueError:
+                print(&quot;rejected&quot;, repr(frame), flush=True)
+                continue
+            with db:
+                db.execute(&quot;INSERT INTO samples(utc,temp_c,source) VALUES (?,?,?)&quot;,
+                           (datetime.now(timezone.utc).isoformat(), value, args.device))
+            accepted += 1
+            print(f&quot;accepted temp_c={value}&quot;, flush=True)
+            if args.limit and accepted &gt;= args.limit:
+                break
+
+if __name__ == &quot;__main__&quot;:
+    main()</pre></details><pre>cd ~/embedded-linux-lab
+python3 -m unittest -v
+python3 collector.py --db practice.db --limit 3
+sqlite3 practice.db &quot;SELECT id,utc,temp_c,source FROM samples ORDER BY id;&quot;
+python3 collector.py --db practice.db --limit 2
+sqlite3 practice.db &quot;SELECT COUNT(*) FROM samples;&quot;</pre><p>අලුත් practice.db එකකදී මුලින් 24, 25, 26 සහ අවසානයේ rows 5ක් බලාපොරොත්තු වන්න. කලින් run කර තිබුණොත් මුල් count එකට 5ක් එකතු වෙනවා. Simulator එක restart වෙද්දී sequence එක නැවත 24 සිට පටන් ගත්තත් නව readings වලට නව IDs ලැබෙනවා.</p><details><summary>test_collector.py · සම්පූර්ණ source එක</summary><pre>import unittest
+from collector import parse
+
+class ParserTests(unittest.TestCase):
+    def test_serial(self):
+        self.assertEqual(parse(b&quot;temp_c,28.5\r&quot;), 28.5)
+    def test_bounds(self):
+        for n in (-40, 85):
+            self.assertEqual(parse(f&quot;temp_c,{n}&quot;.encode()), n)
+    def test_reject(self):
+        for line in [b&quot;ERR&quot;, b&quot;humidity,5&quot;, b&quot;temp_c,nan&quot;, b&quot;temp_c,86&quot;, b&quot;temp_c,3,4&quot;, b&quot;\xff&quot;]:
+            with self.assertRaises(ValueError):
+                parse(line)</pre></details><details><summary>USB read එකෙන් පණිවුඩයක් අඩක් පමණක් ලැබුණොත්?</summary><p>Kernel read එකක් application message එකකට සමාන බව උපකල්පනය කරන්න බැහැ. serial_frames() newline දක්වා bytes එකතු කරනවා. අධික දිග line එකක් නම් ඊළඟ newline තෙක් discard කරනවා.</p></details><label><input type="checkbox" value="5"> මේ අදියර පුහුණු වුණා</label></section><section id="s6"><h2>systemd service එකක් ලෙස install කරන්න</h2><p>Foreground test එක හරි නම් පමණක් service එකට යන්න. පහළ install commands අපේ lab නම යටතේ system files හදනවා. Simulator mode එක default නිසා physical hardware අවශ්‍ය නැහැ.</p><details><summary>bench-collector.service · සම්පූර්ණ source එක</summary><pre>[Unit]
+Description=Bench temperature collector
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=bench-collector
+WorkingDirectory=/var/lib/bench-collector
+EnvironmentFile=-/etc/default/bench-collector
+ExecStart=/usr/bin/python3 /opt/bench-collector/collector.py
+Restart=on-failure
+RestartSec=5
+SupplementaryGroups=dialout
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target</pre></details><pre>cd ~/embedded-linux-lab
+sudo install -d /opt/bench-collector
+sudo install -m 0644 collector.py /opt/bench-collector/collector.py
+sudo install -m 0644 bench-collector.service /etc/systemd/system/bench-collector.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now bench-collector
+systemctl status bench-collector --no-pager
+sudo journalctl -u bench-collector -n 12 --no-pager
+sudo sqlite3 -readonly /var/lib/bench-collector/samples.db &quot;SELECT COUNT(*) FROM samples;&quot;</pre><p><b>enable</b> මගින් boot වෙද්දී service එක අරඹන්න සම්බන්ධය හදනවා. <b>--now</b> දැන්ම start කරනවා. DynamicUser නිසා process එකට සීමිත account එකක් ලැබෙනවා. StateDirectory මගින් එයට ලිවිය හැකි data directory එක ලැබෙනවා. WorkingDirectory නිසා relative samples.db ගොනුව /var/lib/bench-collector තුළ ලියවෙනවා. Unit එකේ Python source එක root සතුයි. Restart=on-failure නිසා crash එකකදී තත්පර පහකින් නැවත උත්සාහ කරනවා. Normal systemctl stop කළ විට නවතී.</p><p>Live logs බලන්න <code>sudo journalctl -fu bench-collector</code>. Ctrl+C දීමෙන් log viewer එකෙන් ඉවත් වෙනවා. Service එක වෙනම දුවන බව status මඟින් බලන්න. Unit එක edit කළ විට daemon-reload සහ restart දෙකම කරන්න. Application එක edit කළොත් අලුත් file එක /opt වෙත install කර restart කරන්න.</p><label><input type="checkbox" value="6"> මේ අදියර පුහුණු වුණා</label></section><section id="s7"><h2>Physical extension · ESP32 → USB → Linux</h2><p>ඔයාගේ ESP32 DevKit, DHT11 සහ USB data cable එක ගන්න. 3.3 V-compatible module එකක power ඉවත් කර VCC → 3V3, GND → GND, DATA → GPIO21 ලෙස pin labels බලලා සම්බන්ධ කරන්න. Bare DHT11 නම් module data sheet එකේ pull-up යොදන්න. Arduino IDE එකේ Adafruit DHT sensor library සහ Adafruit Unified Sensor install කර ZIP එකේ sketch එක upload කරන්න. Serial Monitor 115200 දී <code>temp_c,27.0</code> වැනි line එකක් තහවුරු කර monitor එක වහන්න.</p><details><summary>esp32_sensor/esp32_sensor.ino · සම්පූර්ණ source එක</summary><pre>#include &lt;DHT.h&gt;
+DHT sensor(21, DHT11);
+void setup() {
+  Serial.begin(115200);
+  sensor.begin();
+}
+void loop() {
+  float c = sensor.readTemperature();
+  if (isnan(c)) Serial.println(&quot;ERR&quot;);
+  else Serial.printf(&quot;temp_c,%.1f\n&quot;, c);
+  delay(2500);
+}</pre></details><ol><li>VMware USB device menu එකෙන් USB serial device එක Ubuntu guest එකට attach කරන්න. එය Mac එකෙන් ඉවත් වී guest එකට පෙනිය යුතුයි.</li><li>පහළින් by-id path එක සොයන්න. එය නැත්නම් ttyUSB0 හෝ ttyACM0 වැනි ඇත්ත නම බලන්න. ls -lL මගින් owner/group පරීක්ෂා කරන්න. නම වෙනස් විය හැකි නිසා by-id තිබේ නම් එය ගන්න.</li></ol><pre>lsusb
+ls -l /dev/serial/by-id/
+ls -l /dev/ttyUSB* /dev/ttyACM* 2&gt;/dev/null
+sudo journalctl -k -n 25 --no-pager
+sudoedit /etc/default/bench-collector</pre><p>Editor එකේ පහළ එක පේළිය ලියන්න. ඔබට ඇත්තටම පෙනුණු path එක දෙන්න. Save කර service restart කරන්න. එකම serial port එක එක වරකට කියවන program එකක් තබන්න.</p><pre>SENSOR_DEVICE=/dev/ttyUSB0</pre><pre>sudo systemctl restart bench-collector
+sudo journalctl -fu bench-collector</pre><p>Hardware නැතිනම් demo එකෙන්ම tests කරන්න. Simulator එකට ආපසු මාරු වෙන්න config line එක <code>SENSOR_DEVICE=demo</code> කර restart කරන්න. Raspberry Pi OS Lite (systemd) device එකක project folder එක පිටපත් කර පෙර install commands නැවත run කරන්න. එහි port එක වෙනම සොයා config එක සකස් කරන්න.</p><label><input type="checkbox" value="7"> මේ අදියර පුහුණු වුණා</label></section><section id="s8"><h2>Failure tests සහ portfolio</h2><table><tr><th>Test එක</th><th>කරන ක්‍රමය</th><th>Pass condition</th></tr><tr><td>Parser</td><td>python3 -m unittest -v</td><td>තුනම OK. ERR, NaN, invalid bytes සහ වැරදි range ප්‍රතික්ෂේප වේ.</td></tr><tr><td>Crash recovery</td><td>Demo mode එකේ MainPID සටහන් කර පහළ SIGKILL test එක කරන්න.</td><td>තත්පර පහකට පසු අලුත් PID සහ accepted logs.</td></tr><tr><td>Reboot</td><td>Count එක ලියාගෙන VM එක normal restart කරන්න.</td><td>Login පසු service active, count වැඩිවෙයි, මුල් rows තවම ඇත.</td></tr><tr><td>USB reconnect</td><td>Physical mode එකේ cable disconnect කර ආපසු attach කරන්න.</td><td>Failure log එකකට පසු එකම device path එක ලැබුණාම readings නැවත ලියවේ.</td></tr></table><pre>systemctl show bench-collector -p MainPID
+sudo systemctl kill --kill-whom=main --signal=SIGKILL bench-collector
+sleep 7
+systemctl show bench-collector -p MainPID -p NRestarts
+sudo journalctl -u bench-collector -n 20 --no-pager</pre><p>USB disconnect එකක OSError නිසා process exit වෙයි. systemd retry කරනවා. Device එක විවෘතව තිබී sensor එක silent වුණොත් select timeout එක poll කිරීම දිගටම කරයි. <b>ඔයාගේ enhancement එක</b> — seconds 10ක් sample නැත්නම් stale warning එකක් rate-limit කරලා නිකුත් කරන්න. Monotonic clock එකක් භාවිතා කර automated test එකක් ලියන්න.</p><p><b>ගැටලු වෙන්කර බලන්න.</b> Permission denied → device group සහ SupplementaryGroups. File not found → VM USB attachment / actual path. Service active නමුත් rows නැහැ → baud, line format, ERR logs, physical sensor. Disk full → df -h සහ database size. පෙර row එකකට එක commit design එක අඩු sample rate එකට සුදුසුයි. වැඩි rate එකකට batch size සහ power loss වෙද්දී අහිමි විය හැකි uncommitted readings ගණන ලේඛනගත කරන්න.</p><p>README එකේ boot chain, wiring, unit file, test command, crash එකට පෙර/පසු PID දෙක, measured recovery seconds සහ DB excerpt දාන්න. Demo video එකේ reboot පසු terminal එකෙන් manually start නොකර data ලැබීම පෙන්වන්න. මේ lab එක අවසන් වූ විට background logging සහ disk growth නවත්වන්න <code>sudo systemctl disable --now bench-collector</code>. Database එක එතැනම රැඳෙනවා.</p><label><input type="checkbox" value="8"> මේ අදියර පුහුණු වුණා</label></section><section id="s9"><h2>ඊළඟ අදියර · Linux image එකක් හදන ඉංජිනේරු වැඩය</h2><p>මෙතෙක් ඔයා දැනටමත් boot වන distribution එකකට application එකක් deploy කළා. Custom product image එකක් සාදද්දී kernel configuration, bootloader, rootfs packages, toolchain සහ board-specific drivers/config එකත් තෝරන්න ඕනෑ. Board Support Package (BSP) එකෙන් target board එකේ boot සහ peripheral support එක ලැබෙනවා.</p><p><b>Buildroot</b> මගින් තෝරාගත් packages සමඟ root filesystem එක සහ අවශ්‍ය toolchain/kernel/boot artifacts නිපදවන්න පුළුවන්. <b>Yocto Project</b> හි recipes සහ layers මඟින් packages, board support සහ product configuration නඩත්තු කරනවා. දෙකේම image එකට systemd හෝ Python/SQLite ඇතුළත් කර ඇති බව තහවුරු කරන්න. BusyBox init image එකකට ඉහළ systemd unit එක install කිරීමෙන් service එක start වෙන්නේ නැහැ.</p><p>ඔයාගේ VM storage සීමාව නිසා මේ extension එක වෙනම build disk එකක් තියෙන දවසක කරන්න. පළමු පියවර ලෙස supported QEMU board එකකට stock image එකක් build කර serial console boot log එක ගන්න. දෙවැනි පියවරේ rootfs overlay එකෙන් probe executable එක ඇතුළත් කරන්න. එය target toolchain එකෙන් compile කර image එක boot කර run කරන්න. තෙවැනි පියවරේ අවශ්‍ය interpreter, SQLite runtime සහ init integration පමණක් ඇතුළත් කර collector එක port කරන්න. Stock හා custom image size සහ boot time දෙක සසඳන්න.</p><p>නිල කියවීම් · <a href="https://docs.kernel.org/devicetree/usage-model.html">Kernel device tree</a> · <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html">systemd execution environment</a> · <a href="https://buildroot.org/downloads/manual/manual.html">Buildroot manual</a> · <a href="https://docs.yoctoproject.org/">Yocto documentation</a></p><label><input type="checkbox" value="9"> මේ අදියර පුහුණු වුණා</label></section></div></main><script>const bs=[...document.querySelectorAll('input')];function refresh(){const n=bs.filter(b=>b.checked).length;document.getElementById('bar').max=bs.length;document.getElementById('bar').value=n;document.getElementById('score').textContent=n+' / '+bs.length}for(const b of bs){const k='embedded-linux-si-'+b.value;try{b.checked=localStorage.getItem(k)==='1'}catch{}b.onchange=()=>{refresh();try{localStorage.setItem(k,b.checked?'1':'0')}catch{}}}refresh()</script><div style="text-align:center;background:#142541;color:white;padding:25px 12px;font:16px/2 system-ui"><button type="button" id="cdFinish" style="background:#fff;color:#152442;padding:10px 18px;border:0;border-radius:8px;font:bold 15px system-ui;cursor:pointer">Mark guide complete</button> &nbsp; <a style="color:white" href="../roadmap.html">Roadmap</a><br>Created by Dilruk Migara · Website by GoalDigitals</div>
+<script src="../progress.js"></script><script>
+(()=>{
+const button=document.getElementById('cdFinish'),id='embedded-linux'
+function refresh(){const ok=Progress.done(id);button.textContent=ok?'Completed ✓ · Undo':'Mark guide complete';button.setAttribute('aria-pressed',String(ok))}
+button.onclick=()=>{Progress.mark(id,!Progress.done(id));refresh()}
+Progress.watch(refresh);refresh()
+})()
+</script></html>

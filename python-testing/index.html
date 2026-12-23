@@ -1,0 +1,135 @@
+<!doctype html><html lang="si"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Python Testing සහ GitHub Actions</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#1c3330;font:17px/1.85 system-ui,sans-serif}header{background:#103f39;color:white;padding:54px max(5vw,calc((100vw - 900px)/2))}header small{letter-spacing:2px;color:#9de1c3}h1{font-size:clamp(36px,6vw,66px);line-height:1.08;margin:15px 0}header a{display:inline-block;background:#d3ef9c;padding:8px 18px;border-radius:6px;color:#15382d;text-decoration:none;font-weight:bold}main{max-width:960px;margin:auto;padding:20px}article,nav{background:white;border:1px solid #d6dfd8;border-radius:14px;margin:18px 0;padding:clamp(16px,4vw,38px)}h2{line-height:1.5;margin-top:0}pre{overflow:auto;background:#152c30;color:#e2f2e5;padding:18px;border-radius:9px;line-height:1.5;font-size:14px}aside,details{background:#edf5e9;padding:14px 20px;border-left:4px solid #678b41;margin:16px 0}summary{cursor:pointer}a{color:#16634a}nav a{display:inline-block;margin:4px 15px 4px 0}li{margin:9px 0}code{overflow-wrap:anywhere}pre code{overflow-wrap:normal}label{color:#35664a;font-weight:600}button{cursor:pointer}</style><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#142541;padding:12px 5%;font:600 15px system-ui"><a style="color:white;text-decoration:none;margin-right:auto" href="../index.html">CircuitDesk · All guides</a><a style="color:#a2e5ff;text-decoration:none" href="../roadmap.html">Roadmap</a></div><header><small>EMBEDDED SOFTWARE LAB</small><h1>Python Testing<br>&amp; GitHub Actions</h1><p>Sensor reading එකකින් පටන් අරගෙන හැම pull request එකක්ම පරීක්ෂා කරන test suite එකක් හදමු.</p><a download="gateway-lab.zip" href="data:application/zip;base64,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">Project files ↓ ZIP</a></header><main><nav><b>පාඩම් මාර්ගය</b><br><a href="#s1">1 · පළමු පරීක්ෂාව</a><a href="#s2">2 · Sensor message එකකට contract එකක්</a><a href="#s3">3 · Unit tests සිට reconnect lab එකට</a><a href="#s4">4 · Failure එකක හේතුව සොයමු</a><a href="#s5">5 · GitHub Actions workflow එක</a><a href="#s6">6 · පළමු pull request එක</a><a href="#s7">7 · Portfolio එකට අවසන් challenge එක</a></nav><article id="s1"><h2>01 · පළමු පරීක්ෂාව</h2><p>Sensor එක 41 පස්සේ 45 එවනවා. අතරමඟ නැතිවුණු samples තුන 42, 43, 44. මෙය එකම boot session එකේ අනුපිළිවෙළින් ලැබෙන IDs ගැන උදාහරණයක්. Test එකකට අවශ්‍ය දේවල් තුන මෙතැන තියෙනවා. <b>Arrange</b> කරද්දී inputs සූදානම් කරනවා. <b>Act</b> කරද්දී ගණනය කරනවා. <b>Assert</b> කරද්දී සැබෑ පිළිතුර බලාපොරොත්තු වූ අගයට සසඳනවා.</p><p>ඉහළින් project ZIP එක download කර extract කරන්න. Mac හෝ Ubuntu terminal එකේ <code>cd </code> ටයිප් කර extract කළ gateway-lab folder එකේ path එක දෙන්න. Python 3.11 හෝ 3.12 නිර්දේශ කරනවා. Ubuntu එකේ venv module එක නැත්නම් <code>sudo apt install python3-venv</code> කර නැවත උත්සාහ කරන්න.</p><pre><code>python3 --version
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python -m pytest -v tests/test_first.py</code></pre><h3>tests/test_first.py</h3><pre><code>def test_missing_readings():
+    previous, current = 41, 45
+    missing = current - previous - 1
+    assert missing == 3</code></pre><aside>Red → Green lab · අන්තිම පිළිතුර 4 කරලා නැවත run කරන්න. Failure එකේ actual 3, expected 4 බලන්න. මුල් අගය 3 ආපසු දාලා run කරන්න. Test discovery සඳහා file එක සහ function එක දෙකම test_ වලින් පටන් ගන්න හැටි බලන්න.</aside><label><input type="checkbox" id="done1"> මේ practical එක කළා</label></article><article id="s2"><h2>02 · Sensor message එකකට contract එකක්</h2><p>USB serial adapter එකෙන් සම්පූර්ණ text line එකක් ලැබුණා කියලා ගනිමු. Format එක <code>seq,temp</code>. Sequence එක ඍණ නොවන integer එකක්. උෂ්ණත්වය finite number එකක්. 0 සහ ඍණ උෂ්ණත්ව valid. Format එක වැරදි නම් parser එක ValueError නිකුත් කරනවා. තනි sensor එකක එක් boot session එකක් මේ lab එකේ සීමාවයි.</p><h3>gateway.py</h3><pre><code>import math
+import sqlite3
+
+
+def parse(line):
+    &quot;&quot;&quot;Decode one complete CSV line from a single sensor boot session.&quot;&quot;&quot;
+    sequence, temperature = line.strip().split(&quot;,&quot;)
+    sequence, temperature = int(sequence), float(temperature)
+    if sequence &lt; 0 or not math.isfinite(temperature):
+        raise ValueError(&quot;invalid reading&quot;)
+    return sequence, temperature
+
+
+def connect(path):
+    db = sqlite3.connect(path)
+    db.execute(&quot;CREATE TABLE IF NOT EXISTS readings &quot;
+               &quot;(seq INTEGER PRIMARY KEY, temp REAL NOT NULL)&quot;)
+    return db
+
+
+def ingest(lines, db):
+    for line in lines:
+        try:
+            reading = parse(line)
+        except ValueError:
+            continue
+        with db:
+            db.execute(&quot;INSERT INTO readings VALUES (?, ?) &quot;
+                       &quot;ON CONFLICT(seq) DO NOTHING&quot;, reading)</code></pre><p><code>parse</code> එක database එකට සම්බන්ධ වීමක් අවශ්‍ය නැති function එකක් නිසා තනිවම test කරන්න පුළුවන්. <code>ingest</code> වලට serial port එක වෙනුවට lines ලබාදෙන ඕනෑම iterable එකක් දෙන්න පුළුවන්. ඒ නිසා laptop එකේම input පාලනය කරන්න පුළුවන්. හැම valid row එකකටම transaction එක commit වෙනවා. එකම seq එක නැවත ආවොත් පළමු අගය තියාගන්නවා.</p><pre><code>python -c &#x27;from gateway import parse; print(parse(&quot;42,28.5&quot;))&#x27;</code></pre><aside>ඉලක්කය · (42, 28.5) ලැබෙනවාද බලන්න. 42 පමණක් දුන්නාම split ප්‍රතිඵල දෙකකට බෙදන්න බැරි හේතුව කියන්න.</aside><label><input type="checkbox" id="done2"> මේ practical එක කළා</label></article><article id="s3"><h2>03 · Unit tests සිට reconnect lab එකට</h2><p><b>Unit test</b> එකකදී parser එකට string එකක් දීලා return value හෝ exception එක බලනවා. <b>Integration test</b> එකේ parser, ingest සහ සැබෑ SQLite එකට වැඩ කරනවාද බලනවා. USB cable එක අවශ්‍ය වෙන්නේ physical end-to-end test එකට.</p><h3>tests/test_gateway.py</h3><pre><code>import pytest
+from gateway import connect, ingest, parse
+
+
+@pytest.mark.parametrize(&quot;line, expected&quot;, [
+    (&quot;0,0&quot;, (0, 0.0)),
+    (&quot;42,28.5\r\n&quot;, (42, 28.5)),
+    (&quot;1,-2.5&quot;, (1, -2.5)),
+])
+def test_valid(line, expected):
+    assert parse(line) == expected
+
+
+@pytest.mark.parametrize(&quot;line&quot;, [&quot;&quot;, &quot;4&quot;, &quot;a,20&quot;, &quot;2,3,4&quot;, &quot;-1,25&quot;, &quot;1,nan&quot;, &quot;1,inf&quot;])
+def test_invalid(line):
+    with pytest.raises(ValueError):
+        parse(line)
+
+
+@pytest.fixture
+def db(tmp_path):
+    connection = connect(tmp_path / &quot;readings.db&quot;)
+    yield connection
+    connection.close()
+
+
+def test_duplicate_and_bad_line(db):
+    ingest([&quot;1,20&quot;, &quot;bad&quot;, &quot;1,99&quot;, &quot;2,21&quot;], db)
+    rows = db.execute(&quot;SELECT * FROM readings ORDER BY seq&quot;).fetchall()
+    assert rows == [(1, 20.0), (2, 21.0)]
+
+
+def interrupted_stream():
+    yield &quot;7,26&quot;
+    raise OSError(&quot;serial disconnected&quot;)
+
+
+def test_reconnect(tmp_path):
+    path = tmp_path / &quot;sensor.db&quot;
+    first = connect(path)
+    try:
+        with pytest.raises(OSError, match=&quot;disconnected&quot;):
+            ingest(interrupted_stream(), first)
+    finally:
+        first.close()
+    second = connect(path)
+    try:
+        ingest([&quot;7,26&quot;, &quot;8,27&quot;], second)
+        assert second.execute(&quot;SELECT * FROM readings ORDER BY seq&quot;).fetchall() == [
+            (7, 26.0), (8, 27.0)
+        ]
+    finally:
+        second.close()</code></pre><h3>Tests ටික කියවන පිළිවෙළ</h3><ol><li><code>parametrize</code> එකෙන් එක් input row එකකට වෙනම test result එකක් ලැබෙනවා. <code>pytest.raises</code> ඇතුළේ වැරදි input එක exception එකක් නැතුව ගියොත් test එක fail වෙනවා.</li><li><code>db</code> කියන parameter නම දැක්කාම pytest ඒ නමේ fixture එක run කරනවා. <code>tmp_path</code> එක් test එකකට වෙනම folder එකක් දෙන නිසා ඊයේ database එක අද result එක වෙනස් කරන්නේ නැහැ. <code>yield</code> පස්සේ connection එක close වෙනවා.</li><li>Duplicate test එකේ දෙවැනි temperature එක 99 කරලා තියෙන්නේ පැරණි reading එක overwrite වුණොත් ඒක හඳුනාගන්නයි. Row count එක තනියම බැලුවොත් ඒ bug එක මඟ හැරෙනවා.</li><li>Generator එක reading එකකට පස්සේ OSError දෙනවා. Test එක database එක වහලා අලුතින් ඇරලා replay කරනවා. මෙයින් ගබඩා වූ data රැකෙන හැටි සහ duplicate handling පරීක්ෂා වෙනවා. සැබෑ USB reconnect loop එක වෙනම implement කරන්න ඕන.</li></ol><pre><code>python -m pytest -q
+python -m pytest -v -k reconnect
+python -m pytest --collect-only -q</code></pre><aside>Checkpoint · සම්පූර්ණ suite එකේ 13 passed. ඒ අතර පළමු arithmetic test එකත් තියෙනවා. Bad input එකකට අදාළ case එකක් එකතු කර 14 passed කරලා බලන්න.</aside><label><input type="checkbox" id="done3"> මේ practical එක කළා</label></article><article id="s4"><h2>04 · Failure එකක හේතුව සොයමු</h2><p>පළමුව baseline එක green කරගන්න. ඊළඟට gateway.py හි <code>DO NOTHING</code> වෙනුවට <code>DO UPDATE SET temp=excluded.temp</code> දාලා පහත command එක දෙන්න. Expected list එකේ පළමු row එක (1, 20.0) වුණත් actual row එක (1, 99.0) වෙනවා. Traceback එකේ assert line එකෙන් පටන් අරගෙන පළමුව වෙනස් වූ value එක සොයන්න. Query එක මුල් ආකාරයට ගෙනල්ලා test එක සහ මුළු suite එකම නැවත run කරන්න.</p><pre><code>python -m pytest tests/test_gateway.py::test_duplicate_and_bad_line -vv
+python -m pytest --last-failed -q
+python -m pytest -q</code></pre><p><b>Fake සහ mock වෙනස.</b> මෙහි interrupted_stream කියන්නේ input source එක අනුකරණය කරන fake එකක්. Retry ප්‍රමාදයක් හඳුන්වා දුන්නොත් සැබෑ තත්පර ගණනක් බලා නොසිට sleep function එක argument එකකින් දීලා, test එකේදී ඉල්ලූ delays list එකකට එකතු කරන්න. Result එක වැදගත් තැන result එක assert කරන්න. Call order එක contract එකේ කොටසක් නම් විතරක් එය assert කරන්න.</p><details><summary>පුහුණුව · tests වෙන වෙනම pass වුණත් එකට run කළාම fail වෙන්නේ ඇයි?</summary><p>Tests දෙකම එකම DB file එක හෝ global list එක භාවිත කරනවාද බලන්න. එක් එක් test එකට අලුත් state දීලා දෙවතාවක් එක දිගට run කරන්න.</p></details><label><input type="checkbox" id="done4"> මේ practical එක කළා</label></article><article id="s5"><h2>05 · GitHub Actions workflow එක</h2><p>CI කියන්නේ code වෙනස්කමක් repo එකට ආවාම නැවුම් environment එකක install කරලා tests ස්වයංක්‍රීයව run කිරීමයි. ZIP එකේ hidden folder එකක් වන <code>.github/workflows</code> ඇතුළේ පහත file එක තියෙනවා.</p><h3>.github/workflows/tests.yml</h3><pre><code>name: Gateway tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: [&quot;3.11&quot;, &quot;3.12&quot;]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -v --junitxml=report.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ matrix.python }}
+          path: report.xml</code></pre><ol><li><code>on</code> යටතේ push, pull request හෝ manual run එකක් trigger වෙනවා. Open PR branch එකට push කළ විට events දෙකම ඇතිවෙන්න පුළුවන්.</li><li><code>jobs.test</code> යටතේ Ubuntu runner එකක් ලැබෙනවා. Matrix එක Python versions දෙකකට වෙනම job ධාවනය කරනවා. fail-fast false නිසා එකක් fail වුණත් අනෙක් result එකත් බලන්න පුළුවන්.</li><li>Checkout step එක repo files ගන්නවා. Setup step එක Python තෝරනවා. <code>run</code> steps ඔයාගේ terminal commands ම ක්‍රියාත්මක කරනවා. requirements-dev.txt එකේ pytest version එක නියම කරලා තියෙනවා.</li><li><code>report.xml</code> කියන්නේ machine-readable test report එක. Test එකක් fail වුණත් report එක ලියවුණා නම් upload step එකෙන් artifact එක ගන්න පුළුවන්. Matrix version එක නමට එකතු කළ නිසා reports වෙන්වෙනවා.</li></ol><label><input type="checkbox" id="done5"> මේ practical එක කළා</label></article><article id="s6"><h2>06 · පළමු pull request එක</h2><p>GitHub එකේ README නැති හිස් repo එකක් <code>gateway-test-lab</code> නමින් හදන්න. පහත YOUR_USERNAME වෙනුවට ඔයාගේ username එක දාන්න. Extract කළ folder එක ඇතුළේ run කරන්න. .gitignore එකෙන් virtual environment සහ local test data commit එකෙන් ඉවත් වෙනවා.</p><pre><code>git init -b main
+git add .
+git status --short
+git commit -m &quot;Test sensor parser and reconnect persistence&quot;
+git remote add origin https://github.com/YOUR_USERNAME/gateway-test-lab.git
+git push -u origin main
+git switch -c exercise/duplicate-policy</code></pre><p>දැන් පෙර lab එකේ overwrite bug එක නැවත දාලා පහත commands දෙන්න. GitHub එකේ branch එකෙන් main වෙත pull request එකක් අරින්න. <b>Checks → Gateway tests</b> හෝ <b>Actions → run → test job</b> හරහා failed assertion එක බලන්න. Fix එක ඒ branch එකටම commit කරලා push කරන්න. Versions දෙකම green වුණාම merge කරන්න. Run summary එකේ Artifacts වලින් XML report එක ගන්න.</p><pre><code>git add gateway.py
+git commit -m &quot;Demonstrate duplicate regression&quot;
+git push -u origin exercise/duplicate-policy
+# Restore DO NOTHING in gateway.py before continuing
+python -m pytest -q
+git add gateway.py
+git commit -m &quot;Preserve the first reading on replay&quot;
+git push</code></pre><details><summary>Local pass, CI fail වුණොත්?</summary><p>පළමුව fail වුණු install හෝ test step එක විවෘත කරන්න. Import error එකක් නම් dependency file සහ Python version බලන්න. FileNotFound නම් case-sensitive path එක සහ <code>git ls-files</code> බලන්න. Workflow නොපෙනේ නම් YAML file එක repo root එකේ .github/workflows යට commit වෙලාද, Actions enabled ද බලන්න. Tests එකක්වත් හමු නොවුණොත් working directory සහ test_ නම් පරීක්ෂා කරන්න.</p></details><label><input type="checkbox" id="done6"> මේ practical එක කළා</label></article><article id="s7"><h2>07 · Portfolio එකට අවසන් challenge එක</h2><p><b>ප්‍රශ්නය</b> · ESP32 reset වුණාම sequence number ආපහු 0 වෙනවා. දැනට තියෙන primary key එක නිසා අලුත් session එකේ readings මඟ හැරෙනවා. මේ වෙනස test-first ක්‍රමයට හදන්න.</p><ol><li>අලුත් wire format එක <code>boot_id,seq,temp</code> ලෙස ලියන්න. A,0,22 සහ B,0,23 දුන්නාම rows දෙකක් ඕන. ඒ test එක මුලින් fail වෙනවා බලන්න.</li><li>Parser සහ table schema වෙනස් කරලා <code>PRIMARY KEY (boot_id, seq)</code> දාන්න. Conflict target එකත් වෙනස් කරන්න. මේ lab එක අලුත් temporary DB මත run කරන්න. තිබෙන table එකේ schema එක CREATE TABLE IF NOT EXISTS මඟින් වෙනස් වෙන්නේ නැහැ.</li><li>A,0,99 නැවත දීලා මුල් A reading එක රැකෙනවාද බලන්න. Malformed boot ID සඳහා rule එක තීරණය කර test කරන්න.</li><li>Physical extension එකට ඔයාගේ ESP32 එකෙන් USB හරහා lines එවන්න. Local adapter එකෙන් bytes decode කර ingest වෙත යවන්න. Cable එක ගලවා නැවත සම්බන්ධ කළ පසු timestamps සහ rows සටහන් කරන්න. GitHub-hosted runner එකට ඔයාගේ USB device එක සම්බන්ධ නැති නිසා මෙය වෙනම hardware test එකක් ලෙස වාර්තා කරන්න.</li></ol><aside>GitHub README එකට protocol example එක, install/run commands, failed PR එකේ link එක, fix එක සහ recovery පරීක්ෂණයේ actual rows දාන්න. Interview එකේ “row count එකෙන් විතරක් duplicate bug එක අල්ලන්න බැරි ඇයි?” කියන ප්‍රශ්නය test එකෙන් පෙන්වන්න.</aside><p>වැඩිදුර කියවන්න · <a href="https://docs.pytest.org/en/stable/how-to/fixtures.html">pytest fixtures</a> · <a href="https://docs.github.com/en/actions/tutorials/build-and-test-code/python">GitHub Actions for Python</a></p><label><input type="checkbox" id="done7"> මේ practical එක කළා</label></article></main><script>for(const box of document.querySelectorAll('input')){try{let key='gateway-lab-v1-'+box.id;box.checked=localStorage.getItem(key)==='1';box.onchange=()=>{try{localStorage.setItem(key,box.checked?'1':'0')}catch{}}}catch{}}</script><div style="text-align:center;background:#142541;color:white;padding:25px 12px;font:16px/2 system-ui"><button type="button" id="cdFinish" style="background:#fff;color:#152442;padding:10px 18px;border:0;border-radius:8px;font:bold 15px system-ui;cursor:pointer">Mark guide complete</button> &nbsp; <a style="color:white" href="../roadmap.html">Roadmap</a><br>Created by Dilruk Migara · Website by GoalDigitals</div>
+<script src="../progress.js"></script><script>
+(()=>{
+const button=document.getElementById('cdFinish'),id='python-testing'
+function refresh(){const ok=Progress.done(id);button.textContent=ok?'Completed ✓ · Undo':'Mark guide complete';button.setAttribute('aria-pressed',String(ok))}
+button.onclick=()=>{Progress.mark(id,!Progress.done(id));refresh()}
+Progress.watch(refresh);refresh()
+})()
+</script></html>

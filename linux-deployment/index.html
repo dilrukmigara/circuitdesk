@@ -1,0 +1,85 @@
+<!doctype html><html lang="si"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Linux Build &amp; Deployment</title><style>*{box-sizing:border-box}body{margin:0;font:17px/1.9 system-ui,sans-serif;color:#182f35;background:#f3f3ed}header{padding:56px max(6vw,calc((100vw - 900px)/2));color:white;background:#174956}h1{font-size:clamp(34px,6vw,62px);line-height:1.14;margin:14px 0}header a{display:inline-block;background:#ffdc94;color:#172b31;padding:7px 18px;border-radius:6px;text-decoration:none;font-weight:700}main{max-width:960px;margin:auto;padding:18px}nav,section{background:white;border-radius:12px;border:1px solid #d6deda;padding:clamp(18px,4vw,38px);margin-bottom:16px}nav a{display:inline-block;margin-right:20px}a{color:#174956}h2{line-height:1.5;margin:0}aside{background:#f8f1db;padding:14px 20px;border-left:4px solid #bf8a36}pre{font:14px/1.55 monospace;overflow:auto;background:#172b31;color:#e6f5ef;padding:17px;border-radius:7px}label{display:block;color:#174956;margin-top:16px}small{letter-spacing:2px}</style><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#142541;padding:12px 5%;font:600 15px system-ui"><a style="color:white;text-decoration:none;margin-right:auto" href="../index.html">CircuitDesk · All guides</a><a style="color:#a2e5ff;text-decoration:none" href="../roadmap.html">Roadmap</a></div><header><small>EMBEDDED ENGINEERING LAB</small><h1>Linux Build &amp; Deployment</h1><p>Ubuntu terminal එකේ C source එකකින් පටන්ගෙන version කළ release එකක් deploy කර ආපසු මාරු කරමු.</p><a download="node-watch-lab.zip" href="data:application/zip;base64,UEsDBBQAAAAIAHYEmF34qCv29AAAALkBAAAGAAAAbm9kZS5jZZBNboMwEIX3nGLqqJFJIIJI3ZSSi6RZuGYMVsmA/EMWVe5eO1FSUGfleTN+37NXmmTvG4QP6xo97LpDsppJRlO71DzpsBm1RJODs9DE40GYVmYgO2FgswnNlMJPAqG0Ah6HUNewh/Uagqs8j1GbjuUpA5bnExqrB2JpXCoeN2ON3lnOaGgwvwgnOyh3BUur59yg84aguCvXJfGlhnJupu5u3ooW32FmenxGOH0Sy0LEBo35j9nPMWowwD1Z3RI24LT8hhC+ggq229gtnhE+0inOOhTGfaFw9au/kW6Lfxylem87HviDdzPd9ogjf0sf/GvyC1BLAwQUAAAACAB2BJhdQYpGHAwBAACjAQAADgAAAENNYWtlTGlzdHMudHh0bVDPa4MwFL77V4Se9GCZDHYPbRChWklst1tI41uXTaNLnlv//MV2A2G9vLxHvl98ulcfIHtjTT/10sHnZBy08ZFxUewr8rjOnpJodMM7aIzt0IL8VqjfyI5W+YHmTJBNEqm2lXABPaE6dXCFpTfYvK51EqFyZ0Cph340HchXUDg58EtozYsjbRjR0mMrs+wfaRjRDPYuJ31WXRcmXNCp8I7QKosmGIOdI0kEj8ae41vW+YorWjLyBc4HUbLZlyWttmShnaa/n0nkQ4qZ42VoYgSHJkT/o9Z8XzPeFKGKmgohOcsPO8ole6k5E9cWVwvZbP2wSiJjPYbIcUN5zhqx9N0y0RQVbWbiyQT3H1BLAwQUAAAACAB2BJhdGobCiVAAAABrAAAACwAAAGFybWhmLmNtYWtlK04t0XD2dfR2jQ+ODA5x9Y33c/R1VfDJzCut0OQqRpcMCPJ3dg0O9g9SSCzKRZZ3jnf29w3w9HEFy+jmgPTrpueVpiYmZWak6aYnJ2tyAQBQSwMEFAAAAAgAdgSYXVFUKzWSAAAAuwAAABIAAABub2RlLXdhdGNoLnNlcnZpY2VNjLEOgjAURfd+BT+ATdy7GBhcJcSBMJT2Ki8pD9K+qvy91cTE8Z6cc4eeSUbVILlIm9DKpl0meA9f8epRzbBRJlhRQ4f4IIdRtS+4Tgo3et1Ef7z6acXN2uUYwaIn4j+smp3tQq5PiGZHUhekb75yfbMUcsQPdXDmqIYzlxXCqK6WBf60myUHoTqXh0Px7hD1BlBLAQIUAxQAAAAIAHYEmF34qCv29AAAALkBAAAGAAAAAAAAAAAAAACAAQAAAABub2RlLmNQSwECFAMUAAAACAB2BJhdQYpGHAwBAACjAQAADgAAAAAAAAAAAAAAgAEYAQAAQ01ha2VMaXN0cy50eHRQSwECFAMUAAAACAB2BJhdGobCiVAAAABrAAAACwAAAAAAAAAAAAAAgAFQAgAAYXJtaGYuY21ha2VQSwECFAMUAAAACAB2BJhdUVQrNZIAAAC7AAAAEgAAAAAAAAAAAAAAgAHJAgAAbm9kZS13YXRjaC5zZXJ2aWNlUEsFBgAAAAAEAAQA6QAAAIsDAAAAAA==">Lab files ↓ ZIP</a></header><main><nav><a href="#s1">1. Host සහ target හඳුනාගමු</a><a href="#s2">2. C source සිට ELF දක්වා</a><a href="#s3">3. CMake, test සහ staging</a><a href="#s4">4. Ubuntu target එකට deploy කරමු</a><a href="#s5">5. Release upgrade සහ rollback</a><a href="#s6">6. Cross-build සහ QEMU practical</a></nav><section id="s1"><h2>01 · Host සහ target හඳුනාගමු</h2><p>Build කියන්නේ source code එකෙන් ධාවනය කළ හැකි binary එකක් සෑදීමයි. Deployment කියන්නේ ඒ binary එක තෝරාගත් target එකට දාලා, අවශ්‍ය අවස්ථාවේ පටන් ගන්න සහ ගැටලුවකදී කලින් release එකට යන්න සූදානම් කිරීමයි. මේ lab එකේ Mac එකේ VMware තුළ තියෙන Ubuntu 24.04 VM එකම මුලින් build host සහ target දෙකම වෙනවා. පසුව වෙනත් ARM architecture එකක් සඳහා build කරමු.</p><p>ZIP එක Ubuntu තුළ extract කර node.c තියෙන directory එකේ terminal එක අරින්න. පහත commands එහි run කරන්න. පළමු output එක aarch64 හෝ x86_64 විය හැක. අන්තිම output එක systemd විය යුතුයි service lab එකට.</p><pre>uname -m
+cat /etc/os-release
+ps -p 1 -o comm=
+sudo apt update
+sudo apt install build-essential cmake binutils file</pre><label><input type=checkbox id="c1"> Practical එක සම්පූර්ණයි</label></section><section id="s2"><h2>02 · C source සිට ELF දක්වා</h2><p>මේ program එක device එකක් ජීවත්ව තියෙන බව දක්වන heartbeat එකක් තත්පර පහකට වරක් ලියනවා. --version option එක deployment පරීක්ෂාවට යොදාගන්නවා. Service එකේ stdout terminal එකකට සම්බන්ධ නැති නිසා fflush මඟින් log එක ඉක්මනින් යවනවා.</p><pre>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;unistd.h&gt;
+
+int main(int argc, char **argv) {
+    if (argc == 2 &amp;&amp; strcmp(argv[1], &quot;--version&quot;) == 0) {
+        puts(&quot;node-watch 1.0&quot;);
+        return 0;
+    }
+    if (argc != 1) {
+        fputs(&quot;usage: node-watch [--version]\n&quot;, stderr);
+        return 2;
+    }
+    for (unsigned tick = 0; ; ++tick) {
+        printf(&quot;heartbeat=%u\n&quot;, tick);
+        fflush(stdout);
+        sleep(5);
+    }
+}</pre><pre>cc -Wall -Wextra -g -c node.c -o node.o
+cc node.o -o node-watch
+file node.o node-watch
+readelf -h node-watch
+./node-watch --version
+./node-watch</pre><aside>Ctrl+C මඟින් නවත්වන්න. -c පියවරේ relocatable object එක හැදෙනවා. Link පියවරෙන් executable එක හැදෙනවා. readelf output එකේ Machine අගය සටහන් කරන්න.</aside><label><input type=checkbox id="c2"> Practical එක සම්පූර්ණයි</label></section><section id="s3"><h2>03 · CMake, test සහ staging</h2><pre>cmake_minimum_required(VERSION 3.16)
+project(node_watch LANGUAGES C)
+add_executable(node-watch node.c)
+target_compile_features(node-watch PRIVATE c_std_11)
+target_compile_options(node-watch PRIVATE -Wall -Wextra -Wpedantic)
+enable_testing()
+add_test(NAME version COMMAND node-watch --version)
+set_tests_properties(version PROPERTIES PASS_REGULAR_EXPRESSION &quot;node-watch 1.0&quot;)
+install(TARGETS node-watch DESTINATION bin)</pre><p>Configure පියවර compiler එක හඳුනාගෙන build files හදනවා. Build පියවර compile/link කරනවා. CTest --version output එක test කරනවා. Install පියවරේ stage කියන temporary directory එක target filesystem එක වගේ පාවිච්චි කරන්නේ root permission නැතුව package එක බලන්නයි.</p><pre>cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure
+cmake --install build --prefix &quot;$PWD/stage&quot;
+./stage/bin/node-watch --version
+tar -C stage -czf node-watch-v1.tar.gz bin
+sha256sum node-watch-v1.tar.gz &gt; node-watch-v1.sha256
+sha256sum -c node-watch-v1.sha256</pre><aside>Checkpoint · 1/1 test pass, version 1.0 සහ archive එකට OK ලැබිය යුතුයි. Hash check එකෙන් file copy එක වෙනස් වී ඇත්ද බලන්න පුළුවන්.</aside><label><input type=checkbox id="c3"> Practical එක සම්පූර්ණයි</label></section><section id="s4"><h2>04 · Ubuntu target එකට deploy කරමු</h2><p>මේ commands මුලින්ම ඔයාගේම VM එකේ කරන්න. වෙනත් compatible Linux target එකකට deploy කරන විට archive එක, checksum එක සහ unit file එක එයට copy කර එහි checksum check එක නැවත කරන්න. Target CPU, loader සහ libraries ගැළපෙන්න ඕන.</p><pre>sudo install -d /opt/node-watch/releases/v1
+sudo tar -xzf node-watch-v1.tar.gz -C /opt/node-watch/releases/v1
+sudo ln -sfn /opt/node-watch/releases/v1 /opt/node-watch/current
+sudo install -m 644 node-watch.service /etc/systemd/system/node-watch.service
+sudo systemd-analyze verify /etc/systemd/system/node-watch.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now node-watch
+systemctl status node-watch --no-pager
+journalctl -u node-watch -n 8 --no-pager</pre><pre>[Unit]
+Description=Embedded node heartbeat
+[Service]
+ExecStart=/opt/node-watch/current/bin/node-watch
+DynamicUser=yes
+Restart=on-failure
+RestartSec=2
+[Install]
+WantedBy=multi-user.target</pre><p>enable මඟින් boot වෙද්දී start වෙන්න සකසනවා. --now දැන්ම start කරනවා. DynamicUser නිසා මේ read-only heartbeat service එකට ස්ථිර user account එකක් හදන්න අවශ්‍ය නැහැ. Journal එකේ heartbeat අගය ඉහළ යනවාද බලන්න. Journal කියවන්න permission අවශ්‍ය නම් sudo සමඟ run කරන්න.</p><label><input type=checkbox id="c4"> Practical එක සම්පූර්ණයි</label></section><section id="s5"><h2>05 · Release upgrade සහ rollback</h2><p>node.c වල version string එක 1.1 කරන්න. CMakeLists.txt එකේ expected version එකත් 1.1 කරන්න. පහත පියවරෙන් අලුත් binary එක වෙනම directory එකකට install කරලා link එක මාරු කරනවා. දැනට ධාවනය වන process එක අලුත් binary එක ගන්නෙ restart කළාමයි.</p><pre>cmake --build build
+ctest --test-dir build --output-on-failure
+sudo cmake --install build --prefix /opt/node-watch/releases/v2
+/opt/node-watch/releases/v2/bin/node-watch --version
+sudo ln -sfn /opt/node-watch/releases/v2 /opt/node-watch/current
+sudo systemctl restart node-watch
+systemctl is-active node-watch
+journalctl -u node-watch -n 5 --no-pager
+# Roll back
+sudo ln -sfn /opt/node-watch/releases/v1 /opt/node-watch/current
+sudo systemctl restart node-watch
+/opt/node-watch/current/bin/node-watch --version</pre><aside>Portfolio check · VM එක සාමාන්‍ය විදිහට reboot කරලා systemctl is-active node-watch සහ journalctl -b -u node-watch බලන්න. Version, commit, test result සහ rollback වේලාව README එකේ දාන්න. Lab ඉවර වෙලා auto-start අවශ්‍ය නැත්නම් sudo systemctl disable --now node-watch කරන්න.</aside><label><input type=checkbox id="c5"> Practical එක සම්පූර්ණයි</label></section><section id="s6"><h2>06 · Cross-build සහ QEMU practical</h2><p>Apple Silicon Ubuntu VM එක ARM64 වුණත් මෙහි target එක 32-bit ARM hard-float Linux. Native build cache එක වෙනුවට අලුත් build-arm directory එකක් ගන්න. Toolchain file එක CMake එකට target compiler එක තෝරලා දෙනවා.</p><pre>set(CMAKE_SYSTEM_NAME Linux)
+set(CMAKE_SYSTEM_PROCESSOR arm)
+set(CMAKE_C_COMPILER arm-linux-gnueabihf-gcc)</pre><pre>sudo apt install gcc-arm-linux-gnueabihf libc6-dev-armhf-cross qemu-user
+cmake -S . -B build-arm -DCMAKE_TOOLCHAIN_FILE=armhf.cmake
+cmake --build build-arm
+file build-arm/node-watch
+readelf -l build-arm/node-watch | grep interpreter
+qemu-arm -L /usr/arm-linux-gnueabihf build-arm/node-watch --version</pre><p>Expected · file output එකේ ELF 32-bit ARM. QEMU output එක source එකේ වත්මන් version එක. -L මඟින් target loader සහ libraries තියෙන path එක දෙනවා. Exec format error ලැබුණොත් file සහ uname -m සසඳන්න. Binary එක තිබුණත් loader missing කියනවා නම් readelf -l වල interpreter path එක target sysroot එකේ තිබේද බලන්න. Service එකට 203/EXEC නම් ExecStart path, executable permission සහ architecture බලන්න.</p><aside>අවසන් deliverable · native ELF සහ ARM ELF දෙකේ file output, CTest result, reboot log සහ rollback demo එක repo එකක තබන්න. ඊළඟ අභ්‍යාසය ලෙස මේ executable එක Buildroot image එකක package එකක් ලෙස ඇතුළත් කරන්න.</aside><label><input type=checkbox id="c6"> Practical එක සම්පූර්ණයි</label></section><section><h2>වැඩිදුර කියවන්න</h2><a href="https://cmake.org/cmake/help/latest/manual/cmake-toolchains.7.html">CMake toolchains</a> · <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html">systemd service units</a></section></main><script>document.querySelectorAll('input').forEach(b=>{try{let k='node-watch-lab'+b.id;b.checked=localStorage.getItem(k)==='1';b.onchange=()=>localStorage.setItem(k,b.checked?'1':'0')}catch{}})</script><div style="text-align:center;background:#142541;color:white;padding:25px 12px;font:16px/2 system-ui"><button type="button" id="cdFinish" style="background:#fff;color:#152442;padding:10px 18px;border:0;border-radius:8px;font:bold 15px system-ui;cursor:pointer">Mark guide complete</button> &nbsp; <a style="color:white" href="../roadmap.html">Roadmap</a><br>Created by Dilruk Migara · Website by GoalDigitals</div>
+<script src="../progress.js"></script><script>
+(()=>{
+const button=document.getElementById('cdFinish'),id='linux-deployment'
+function refresh(){const ok=Progress.done(id);button.textContent=ok?'Completed ✓ · Undo':'Mark guide complete';button.setAttribute('aria-pressed',String(ok))}
+button.onclick=()=>{Progress.mark(id,!Progress.done(id));refresh()}
+Progress.watch(refresh);refresh()
+})()
+</script></html>
